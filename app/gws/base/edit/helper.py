@@ -311,13 +311,11 @@ class Object(gws.Node):
             feature: Saved feature, or a feature with validation errors.
 
         Returns:
-            The response with the feature props, or with the validation errors only.
-
-        Raises:
-            ``gws.NotFoundError``: If ``feature`` is ``None``.
+            The response with the feature props, with the validation errors only,
+            or with an empty feature if the saved feature cannot be read back.
         """
         if not feature:
-            raise gws.NotFoundError()
+            return api.WriteFeatureResponse(feature=None, validationErrors=[])
         if feature.errors:
             return api.WriteFeatureResponse(validationErrors=feature.errors)
 

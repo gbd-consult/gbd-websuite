@@ -111,8 +111,8 @@ class WriteFeatureResponse(gws.Response):
 
     validationErrors: list[gws.ModelValidationError]
     """Validation errors. If not empty, the feature was not saved."""
-    feature: gws.FeatureProps
-    """The saved feature, read back from the model."""
+    feature: Optional[gws.FeatureProps]
+    """The saved feature, read back from the model, or ``None`` if it cannot be read back."""
 
 
 class DeleteFeatureRequest(gws.Request):

@@ -283,7 +283,7 @@ export class Controller extends gc.Controller {
     async whenFeatureFormSaveButtonTouched(feature: gc.types.IFeature) {
         let ok = await this.saveFeatureInSidebar(feature);
         if (ok) {
-            if (feature.model.clientOptions.keepFormOpen) {
+            if (feature.model.clientOptions.keepFormOpen && !this.editState.savedFeatureGone) {
                 feature.resetEdits();
                 await this.featureCache.updateForModel(feature.model);
             } else {
@@ -499,6 +499,7 @@ export class Controller extends gc.Controller {
         this.updateEditState({
             serverError: '',
             formErrors: null,
+            savedFeatureGone: false,
         });
 
         let model = feature.model;
@@ -542,6 +543,11 @@ export class Controller extends gc.Controller {
         if (!gc.lib.isEmpty(formErrors)) {
             this.updateEditState({formErrors});
             return false
+        }
+
+        if (!res.feature) {
+            this.updateEditState({savedFeatureGone: true});
+            return true;
         }
 
         let savedFeature = this.app.modelRegistry.featureFromProps(res.feature);

@@ -31,6 +31,9 @@ export class TableViewDialog extends gc.View<types.ViewProps> {
         if (ok) {
             cc.featureCache.clear();
             await this.makeAndCacheRows()
+            if (cc.editState.savedFeatureGone) {
+                cc.updateEditState({tableViewSelectedFeature: null})
+            }
         }
 
         cc.updateEditState({tableViewLoading: false})
@@ -171,7 +174,7 @@ export class TableViewDialog extends gc.View<types.ViewProps> {
         let cellIndex = model.fields.indexOf(field)
 
         let ok = await this.saveFeature(feature);
-        if (!ok)
+        if (!ok || cc.editState.savedFeatureGone)
             return
 
         let nf = features[rowIndex + 1]
