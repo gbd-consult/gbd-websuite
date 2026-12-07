@@ -347,6 +347,7 @@ class Parser:
 
         Base map layers get ``baseMap``. Layers with the cloud action ``remove`` get ``remove``.
         Postgres layers with the cloud action ``offline`` get ``edit``, offline layers of other providers get ``remove``.
+        Layers without a cloud action are handled like ``offline`` layers, as in QFieldSync, except that non-Postgres layers are left unchanged.
 
         Args:
             sl: Source layer.
@@ -366,18 +367,24 @@ class Parser:
         if act == 'remove':
             return LayerEntry(action=LayerAction.remove, props=props)
 
+        prov = sl.dataSource.get('provider')
+
         if act == 'offline':
-            prov = sl.dataSource.get('provider')
             if prov == 'postgres':
-                return self.postgres_layer_entry(sl, props)
+                return self.postgres_layer_entry(sl, props=props)
             # @TODO support offline for other providers?
             gws.log.warning(f'layer {sl.sourceId!r}: offline editing of {prov!r} not supported')
             return LayerEntry(action=LayerAction.remove, props=props)
 
-    def postgres_layer_entry(self, sl, props: LayerProps) -> LayerEntry:
+        if not act:
+            # no explicit action, treat as offline if possible
+            if prov == 'postgres':
+                return self.postgres_layer_entry(sl, props=props)
+
+    def postgres_layer_entry(self, sl: gws.SourceLayer, props: LayerProps) -> LayerEntry:
         """Create a layer entry for an offline Postgres layer.
 
-        Layers without a plain table name (e.g. SQL queries) get the ``remove`` action.
+        Layers with a plain table name get ``edit``, other layers (e.g. SQL queries) get ``remove``.
 
         Args:
             sl: Source layer.
@@ -386,8 +393,10 @@ class Parser:
         Returns:
             Layer entry.
         """
-        table_name = sl.dataSource.get('table')
-        if not table_name or table_name.startswith('(') or table_name.upper().startswith('SELECT '):
+
+        table_name = (sl.dataSource.get('table') or '').upper().strip()
+        if not table_name or table_name.startswith(('(', 'SELECT ')):
+            # select statement or a complex query
             gws.log.warning(f'layer {sl.sourceId!r}: no table name')
             return LayerEntry(action=LayerAction.remove, props=props)
 

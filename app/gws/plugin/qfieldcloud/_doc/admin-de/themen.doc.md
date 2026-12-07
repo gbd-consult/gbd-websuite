@@ -55,6 +55,8 @@ Je Layer entscheidet die eingestellte Aktion, was mit ihm im Paket geschieht. QF
 - **Entfernen** (*Remove from Project*) – der Layer wird aus dem mitgelieferten Projekt gelöscht. Gruppen, die dadurch leer werden, verschwinden ebenfalls.
 - **Direkter Zugriff** (*Directly access data source*) – direkter Zugriff auf einen PostGIS-Datenbanklayer, Online-Kartendienste oder einen virtuellen Layer.
 
+Ist für einen Layer keine Aktion eingestellt, etwa weil er nach der Konfiguration mit QFieldSync neu ins Projekt kam, verfährt die WebSuite wie QFieldSync: Layer aus einer echten PostGIS-Tabelle werden offline bearbeitet, PostGIS-Layer auf Basis einer Unterabfrage oder eines `SELECT` werden entfernt, alle anderen bleiben unverändert (direkter Zugriff).
+
 Weitere Einstellungen zur Bearbeitbarkeit eines Layers können Sie über QFieldSync oder direkt in den Layereigenschaften unter *QField* definieren. Einzelne Befugnisse verrechnet die WebSuite mit den Rechten am Datenmodell, wie unter [](/admin-de/themen/fachmodule/qfieldcloud/berechtigungen) beschrieben.
 
 Beachten Sie in QGIS außerdem die Einstellungen unter *Projekt* > *Eigenschaften* > *Datenquellen* zum Schreibschutz in Projekten und zu weiteren Eigenschaften.
