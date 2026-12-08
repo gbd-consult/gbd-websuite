@@ -122,6 +122,29 @@ def test_no_action_layer_has_no_entry(root: gws.Root):
     assert 'wms_L6' not in cs.layerMap
 
 
+def _remove_cloud_action(*layer_ids):
+    def patch(root_el):
+        for el in root_el.findall('projectlayers/maplayer'):
+            if el.textof('id') not in layer_ids:
+                continue
+            opt = el.require('customproperties/Option')
+            for o in opt.findall('Option'):
+                if o.get('name') == 'QFieldSync/cloud_action':
+                    opt.remove(o)
+
+    return patch
+
+
+def test_layer_without_cloud_action():
+    patch = _remove_cloud_action('poi_L1', 'query_L4', 'geojson_L5', 'wms_L6')
+    cs = _caps(_root(tu.qgs_path('caps_no_cloud_action', patch)))
+
+    assert cs.layerMap['poi_L1'].action == caps.LayerAction.edit
+    assert cs.layerMap['query_L4'].action == caps.LayerAction.remove
+    assert 'geojson_L5' not in cs.layerMap
+    assert 'wms_L6' not in cs.layerMap
+
+
 def test_base_map_single_layer(root: gws.Root):
     cs = _caps(root)
     assert cs.baseMapLayerIds == ['basemap_L9']

@@ -65,6 +65,7 @@ export interface EditState {
     tableViewLoading: boolean;
     formErrors?: object;
     serverError?: string;
+    savedFeatureGone?: boolean;
     drawModel?: gc.types.IModel;
     drawFeature?: gc.types.IFeature;
     featureHistory: Array<gc.types.IFeature>;

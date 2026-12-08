@@ -59,7 +59,7 @@ The plugin exposes an action of type ``qfieldcloud``. In the action config, you 
 Data flow GWS -> QField, also called "packaging".
 
 When QField requests a package job, the action runs the packager in a background job.
-In the given QGIS project, the plugin looks for Postgres layers marked as "offline editable", fetches their data and writes each table into a GeoPackage file. A modified QGIS project file is also created, pointing to the GeoPackage layers instead of the original Postgres layers. Layers marked "remove" are removed from the project, and empty layer groups are dropped.
+In the given QGIS project, the plugin looks for Postgres layers marked as "offline editable", fetches their data and writes each table into a GeoPackage file. A modified QGIS project file is also created, pointing to the GeoPackage layers instead of the original Postgres layers. Layers marked "remove" are removed from the project, and empty layer groups are dropped. Layers without a QFieldSync action are handled as in QFieldSync: Postgres layers with a plain table name are offline editable, other Postgres layers (e.g. SQL queries) are removed, layers of other providers are left unchanged.
 
 For each offline table, a Model can be configured to customize field selection and data filtering. Models are defined in the project configuration and matched by table name. By default, the plugin uses a generic Postgres model that includes all fields and all features.
 

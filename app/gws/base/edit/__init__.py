@@ -30,7 +30,9 @@ API commands
 - ``editGetFeature`` - a single feature for the edit form.
 - ``editInitFeature`` - a new feature with initial values, not saved yet.
 - ``editWriteFeature`` - validates and saves a new or existing feature. On
-  validation errors, the errors are returned instead of the feature.
+  validation errors, the errors are returned instead of the feature. If the
+  saved feature cannot be read back (e.g. it no longer matches the model's
+  ``sqlFilter``), the feature in the response is empty.
 - ``editDeleteFeature`` - deletes a feature.
 
 A model is listed for editing if it is configured with ``isEditable`` and the

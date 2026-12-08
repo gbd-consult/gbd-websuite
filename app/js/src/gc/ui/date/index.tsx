@@ -30,23 +30,40 @@ interface DateInputProps extends base.InputProps<string> {
     locale?: util.Locale;
 }
 
-export class DateInput extends base.Control<DateInputProps> {
+interface DateInputState extends base.ControlState {
+    text: string | null;
+}
+
+export class DateInput extends base.Control<DateInputProps, DateInputState> {
+    constructor(props) {
+        super(props);
+        this.state.text = null;
+    }
+
     render() {
         let dmy = util.iso2dmy(this.props.value),
-            lo = this.props.locale || (DEFAULT_DATE_FORMAT as util.Locale);
+            lo = this.locale(),
+            text = this.state.text;
+
+        if (text === null) {
+            text = dmy ? util.formatDate(dmy, this.displayFormat(), lo) : '';
+        }
 
         let inputProps = {
             className: 'uiRawInput',
             disabled: this.props.disabled,
             onClick: e => this.setOpen(true),
+            onChange: e => this.onChange(e),
+            onKeyDown: e => this.onKeyDown(e),
             placeholder: this.props.placeholder || '',
             ref: this.focusRef,
             tabIndex: 0,
             title: this.props.tooltip || '',
             type: 'text',
-            value: dmy ? util.formatDate(dmy, lo.dateFormatShort, lo) : '',
-            readOnly: true,
+            value: text,
         };
+
+        let cursor = this.state.text === null ? this.props.value : this.parse(this.state.text);
 
 
         return <base.Content of={this} withClass="uiDateInput">
@@ -64,29 +81,130 @@ export class DateInput extends base.Control<DateInputProps> {
             <base.DropDown>
                 <DateDropDown
                     value={this.props.value}
+                    cursor={cursor}
                     locale={lo}
                     focusRef={this.focusRef}
-                    minValue={this.props.minValue || '0000-00-00'}
-                    maxValue={this.props.maxValue || '9999-99-99'}
+                    minValue={this.minValue()}
+                    maxValue={this.maxValue()}
                     whenChanged={v => this.whenDropDownChanged(v)}
                 />
             </base.DropDown>
         </base.Content>
     }
 
+    protected locale(): util.Locale {
+        return this.props.locale || (DEFAULT_DATE_FORMAT as util.Locale);
+    }
+
+    protected displayFormat(): string {
+        return this.locale().dateFormatShort.replace(/y+/, 'yyyy');
+    }
+
+    protected minValue(): string {
+        return this.props.minValue || '0000-00-00';
+    }
+
+    protected maxValue(): string {
+        return this.props.maxValue || '9999-99-99';
+    }
+
+    protected parse(text: string): string | null {
+        let s = text.trim();
+        let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        let d, mo, y;
+
+        if (m) {
+            y = m[1];
+            mo = m[2];
+            d = m[3];
+        } else {
+            let parts = s.split(/\D+/).filter(p => p.length > 0);
+            if (parts.length !== 3) {
+                return null;
+            }
+            let fmt = this.displayFormat();
+            let order = [
+                ['d', fmt.indexOf('d')],
+                ['M', fmt.indexOf('M')],
+                ['y', fmt.indexOf('y')],
+            ].sort((a: any, b: any) => a[1] - b[1]);
+            let vals = {};
+            for (let i = 0; i < 3; i++) {
+                vals[order[i][0]] = parts[i];
+            }
+            d = vals['d'];
+            mo = vals['M'];
+            y = vals['y'];
+            if (y.length <= 2) {
+                y = String(2000 + Number(y));
+            } else if (y.length !== 4) {
+                return null;
+            }
+        }
+
+        let dmy = {d: Number(d), m: Number(mo), y: Number(y)};
+        let date = new Date(dmy.y, dmy.m - 1, dmy.d, 12, 0);
+        if (date.getFullYear() !== dmy.y || date.getMonth() !== dmy.m - 1 || date.getDate() !== dmy.d) {
+            return null;
+        }
+
+        let iso = util.dmy2iso(dmy);
+        if (iso < this.minValue() || iso > this.maxValue()) {
+            return null;
+        }
+        return iso;
+    }
+
+    protected commit(): string | null {
+        let text = this.state.text;
+        if (text === null) {
+            return null;
+        }
+
+        this.setState({text: null});
+
+        let iso = text.trim() === '' ? '' : this.parse(text);
+        if (iso === null) {
+            return null;
+        }
+        if (iso !== this.props.value && this.props.whenChanged) {
+            this.props.whenChanged(iso);
+        }
+        return iso;
+    }
+
+    protected whenFocusChanged(on) {
+        if (!on) {
+            this.commit();
+        }
+    }
+
     protected whenDropDownChanged(v: string) {
+        this.setState({text: null});
         if (this.props.whenChanged)
             this.props.whenChanged(v);
     }
 
     protected onChange(e: React.SyntheticEvent<HTMLInputElement>) {
-        if (this.props.whenChanged)
-            this.props.whenChanged(e.currentTarget.value);
+        this.setState({text: e.currentTarget.value});
     }
 
+    protected onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+        if (e.key === 'Enter') {
+            let iso = this.commit();
+            this.setOpen(false);
+            if (this.props.whenEntered)
+                this.props.whenEntered(iso === null ? this.props.value : iso);
+        }
+        if (e.key === 'Escape') {
+            this.setState({text: null});
+            this.setOpen(false);
+        }
+    }
 
     protected clear() {
         this.grabFocus();
+        this.setState({text: null});
         if (this.props.whenChanged)
             this.props.whenChanged('');
     }
@@ -100,6 +218,7 @@ export class DateInput extends base.Control<DateInputProps> {
 
 interface DateDropDownProps extends base.ControlProps {
     value: string;
+    cursor: string | null;
     locale: util.Locale;
     minValue: string;
     maxValue: string;
@@ -115,6 +234,15 @@ class DateDropDown extends base.Control<DateDropDownProps, DateDropDownState> {
     constructor(props) {
         super(props);
         this.state.dmy = util.iso2dmy(this.props.value) || util.date2dmy(new Date());
+    }
+
+    componentDidUpdate(prevProps: DateDropDownProps) {
+        if (this.props.cursor !== prevProps.cursor) {
+            let dmy = util.iso2dmy(this.props.cursor);
+            if (dmy) {
+                this.setState({dmy});
+            }
+        }
     }
 
     render() {

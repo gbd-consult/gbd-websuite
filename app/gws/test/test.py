@@ -191,12 +191,12 @@ def run():
     if OPTIONS['arg_pytest']:
         cmd += ' - ' + ' '.join(OPTIONS['arg_pytest'])
 
-    docker_exec('c_gws', cmd)
+    docker_exec('cgws', cmd)
 
     if OPTIONS['arg_coverage']:
         ensure_dir(f'{base}/coverage', clear=True)
-        docker_exec('c_gws', f'coverage html --rcfile={coverage_ini}')
-        docker_exec('c_gws', f'coverage report --rcfile={coverage_ini} --sort=cover > {base}/coverage/report.txt')
+        docker_exec('cgws', f'coverage html --rcfile={coverage_ini}')
+        docker_exec('cgws', f'coverage report --rcfile={coverage_ini} --sort=cover > {base}/coverage/report.txt')
 
 
 ##
@@ -363,7 +363,7 @@ def service_gws():
     ep = write_exec(f'{base}/config/gws_entrypoint', _GWS_ENTRYPOINT)
 
     return dict(
-        container_name='c_gws',
+        container_name='cgws',
         entrypoint=ep,
         ports=[
             f'{OPTIONS.get("service.gws.http_expose_port")}:80',
@@ -373,8 +373,7 @@ def service_gws():
 
 def service_qgis():
     return dict(
-        container_name='c_qgis',
-        command=f'/bin/sh /qgis-start.sh',
+        container_name='cqgis',
         ports=[
             f'{OPTIONS.get("service.qgis.expose_port")}:80',
         ],
@@ -430,7 +429,7 @@ def service_postgres():
     ensure_dir(f'{base}/postgres')
 
     return dict(
-        container_name='c_postgres',
+        container_name='cpostgres',
         entrypoint=ep,
         ports=[
             f'{OPTIONS.get("service.postgres.expose_port")}:5432',
@@ -450,7 +449,7 @@ def service_postgres():
 def service_mockserver():
     return dict(
         # NB use the gws image
-        container_name='c_mockserver',
+        container_name='cmockserver',
         image=OPTIONS.get('service.gws.image'),
         # NB 'entrypoint', not 'command', because the image can define its own entrypoint
         entrypoint=f'python3 /gws-app/gws/test/mockserver.py',

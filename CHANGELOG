@@ -1,3 +1,16 @@
+## Version 8.5.12
+
+- qfieldcloud: handle layers without explicit cloud action like QFieldSync
+
+## Version 8.5.11
+
+- date fields: the date can be typed in (local format or ISO `yyyy-mm-dd`)
+- editing: a saved feature that cannot be read back (e.g. no longer matches the model's `sqlFilter`) no longer causes an error
+
+## Version 8.5.10
+
+- security update (nginx2root)
+
 ## Version 8.5.9
 
 - security update
