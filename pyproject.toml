@@ -1,11 +1,16 @@
 [tool.ruff]
-ignore = ["F541", "F401", "C408", "UP045", "I001", "BLE001", "C401", "PLR0402", "RUF012"]
 line-length = 150
+
+[tool.ruff.lint]
+ignore = ["F541", "F401", "C408", "UP045", "BLE001", "C401", "PLR0402", "RUF012"]
 
 [tool.ruff.format]
 docstring-code-format = true
 quote-style = "single"
 
-[tool.isort]
-sections = "FUTURE,STDLIB,THIRDPARTY,FIRSTPARTY,LOCALFOLDER"
-known_first_party = ["gws"]
+[tool.ruff.lint.isort]
+section-order = ["future", "typing", "standard-library", "third-party", "first-party", "local-folder"]
+known-first-party = ["gws"]
+
+[tool.ruff.lint.isort.sections]
+typing = ["typing", "collections.abc"]
