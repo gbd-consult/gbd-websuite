@@ -31,6 +31,14 @@ database.providers+ {
 }
 ```
 
-Alternativ geben Sie die Verbindung direkt über `host`, `port`, `database`, `username` und `password` an. `schemaCacheLifeTime` legt fest, wie lange die eingelesenen Tabellenschemata zwischengespeichert werden.
+Alternativ geben Sie die Verbindung direkt über `host`, `port`, `database`, `username` und `password` an. 
+
+Um auf Tabellen zuzugreifen, liest die WebSuite deren Struktur (Spalten, Typen, Schlüssel) aus der Datenbank ein, jeweils für ein ganzes Schema auf einmal. Bei großen Datenbanken mit vielen Tabellen kann das spürbar dauern, daher werden die eingelesenen Schemata zwischengespeichert. `schemaCacheLifeTime` legt fest, wie lange:
+
+- ohne Angabe gilt `3600`: die Schemata werden eine Stunde zwischengespeichert und danach neu eingelesen,
+- bei einem anderen Wert werden die Schemata nach entsprechend vielen Sekunden neu eingelesen. Für Datenbanken, in denen häufig Tabellen angelegt oder geändert werden, wählen Sie einen kleinen Wert, etwa `60`,
+- bei `0` wird jedes Schema nur einmal eingelesen und bis zum Neustart der WebSuite behalten. Neue oder geänderte Tabellen werden erst nach einem Neustart erkannt.
+
+Da der Zwischenspeicher auch zwischen den Prozessen der WebSuite geteilt wird, kann eine Änderung bis zur doppelten Zeit von `schemaCacheLifeTime` unbemerkt bleiben.
 
 %ref "gws.plugin.postgres.provider.Config"

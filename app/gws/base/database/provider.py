@@ -45,8 +45,10 @@ class Object(gws.DatabaseProvider):
 
     saEngine: sa.Engine
     """SQLAlchemy engine."""
-    saMetaMap: dict[str, sa.MetaData]
-    """Reflected metadata, keyed by schema name."""
+    saMetaMap: dict[str, tuple[int, sa.MetaData]]
+    """Reflection time and reflected metadata, keyed by schema name."""
+    schemaCacheLifeTime: int
+    """Schema cache life time in seconds."""
 
     def __getstate__(self):
         """Return the state for pickling, without the engine and the metadata."""
@@ -56,6 +58,7 @@ class Object(gws.DatabaseProvider):
         # init a dummy engine just to check things
         self.saEngine = self.create_engine(poolclass=sa.NullPool)
         self.saMetaMap = {}
+        self.schemaCacheLifeTime = self.cfg('schemaCacheLifeTime', 3600)
 
     def activate(self):
         self.saEngine = self.create_engine()
@@ -104,11 +107,17 @@ class Object(gws.DatabaseProvider):
         return kwargs
 
     def inspect_schema(self, schema, options=None):
+        life_time = self.schemaCacheLifeTime
+        if options and options.cacheLifeTime is not None:
+            life_time = options.cacheLifeTime
+
         if options and options.refresh:
             self.saMetaMap.pop(schema, None)
 
         if schema in self.saMetaMap:
-            return
+            ts, _ = self.saMetaMap[schema]
+            if not life_time or gws.u.stime() - ts < life_time:
+                return
 
         def _load():
             md = sa.MetaData(schema=schema)
@@ -123,13 +132,11 @@ class Object(gws.DatabaseProvider):
             gws.debug.time_end()
             return md
 
-        life_time = self.cfg('schemaCacheLifeTime', 0)
-        if options and options.cacheLifeTime is not None:
-            life_time = options.cacheLifeTime
         if not life_time:
-            self.saMetaMap[schema] = _load()
+            md = _load()
         else:
-            self.saMetaMap[schema] = gws.u.get_cached_object(f'database_metadata_schema_{schema}', life_time, _load)
+            md = gws.u.get_cached_object(f'database_metadata_schema_{schema}', life_time, _load)
+        self.saMetaMap[schema] = (gws.u.stime(), md)
 
     @contextlib.contextmanager
     def begin(self, nested=False):
@@ -203,10 +210,10 @@ class Object(gws.DatabaseProvider):
         self.inspect_schema(schema)
         # see _get_table_key in sqlalchemy/sql/schema.py
         table_key = schema + '.' + name
-        sm = self.saMetaMap.get(schema)
-        if sm is None:
+        if schema not in self.saMetaMap:
             raise sa.Error(f'schema {schema!r} not found')
-        return sm.tables.get(table_key)
+        _, md = self.saMetaMap[schema]
+        return md.tables.get(table_key)
 
     def column(self, table, column_name):
         tab = self.table(table)

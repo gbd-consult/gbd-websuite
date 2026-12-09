@@ -1,3 +1,5 @@
+import time
+
 import gws
 import gws.lib.sa as sa
 import gws.test.util as u
@@ -44,6 +46,43 @@ def test_count(db: gws.DatabaseProvider):
 def test_has_table(db):
     assert db.has_table('s1.tab1') is True
     assert db.has_table('s1.nonexistent') is False
+
+
+def _provider_with_cache_life_time(life_time):
+    cfg = f"""
+        database.providers+ {{
+            uid "PROVIDER_1"
+            type "postgres"
+            host     {u.option('service.postgres.host')!r}
+            port     {int(u.option('service.postgres.port'))}
+            username {u.option('service.postgres.user')!r}
+            password {u.option('service.postgres.password')!r}
+            database {u.option('service.postgres.database')!r}
+            schemaCacheLifeTime {life_time}
+        }}
+    """
+    root = u.gws_root(cfg)
+    return root.get('PROVIDER_1')
+
+
+def test_schema_cache_without_life_time_is_kept():
+    u.pg.create_schema('s3')
+    db = _provider_with_cache_life_time(0)
+
+    assert db.has_table('s3.table_1') is False
+    u.pg.create('s3.table_1', {'id': 'int primary key'})
+    assert db.has_table('s3.table_1') is False
+
+
+def test_schema_cache_expires_after_life_time():
+    u.pg.create_schema('s4')
+    db = _provider_with_cache_life_time(1)
+
+    assert db.has_table('s4.table_1') is False
+    u.pg.create('s4.table_1', {'id': 'int primary key'})
+    assert db.has_table('s4.table_1') is False
+    time.sleep(2.1)
+    assert db.has_table('s4.table_1') is True
 
 
 def test_has_schema(db):
