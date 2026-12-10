@@ -1,3 +1,8 @@
+## Version 8.5.13
+
+- database provider: reload schemas after schemaCacheLifeTime
+- qfieldcloud: handle removal of adjacent elements correctly
+
 ## Version 8.5.12
 
 - qfieldcloud: handle layers without explicit cloud action like QFieldSync
