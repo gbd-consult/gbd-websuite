@@ -102,15 +102,12 @@
     client_max_body_size {root.app.cfg('server.web.maxRequestLength')}m;
     client_body_buffer_size 4m;
 
-    @for r in SITE.rewriteRules
-        @if not r.reversed
-            rewrite {r.pattern} {r.target} last;
-        @end
-    @end
-
     location / {
         root {SITE.staticRoot.dir};
-        try_files $uri $uri/ $uri/index.html @cache;
+        if (-f $request_filename/index.html) {
+            rewrite ^(.*[^/])$ $1/ permanent;
+        }
+        try_files $uri $uri/index.html @cache;
     }
     location = /favicon.ico {
         root /;

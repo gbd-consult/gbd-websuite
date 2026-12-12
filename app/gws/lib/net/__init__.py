@@ -214,17 +214,20 @@ def make_url(u: Optional[Url | dict] = None, **kwargs) -> str:
     return s
 
 
-def parse_qs(x) -> dict:
+def parse_qs(x, keep_blank_values=False) -> dict:
     """Parse a query string.
 
     Args:
         x: Query string.
+        keep_blank_values: Keep parameters with empty values.
 
     Returns:
         A dict that maps each parameter name to a list of its values.
     """
 
-    return urllib.parse.parse_qs(x)
+    if not x:
+        return {}
+    return urllib.parse.parse_qs(x, keep_blank_values=keep_blank_values)
 
 
 def make_qs(x) -> str:

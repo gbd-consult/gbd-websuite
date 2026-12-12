@@ -119,3 +119,99 @@ def test_hostnames_are_matched_against_the_forwarded_host():
 
     with u.raises(gws.base.web.error.BadRequest):
         _request(root, HTTP_HOST='example.com', HTTP_X_FORWARDED_HOST='evil.example.com')
+
+
+def _rewrite_root(rules):
+    return _root(f'withDefaultRewriteRules false rewriteRules [ {rules} ]')
+
+
+def test_a_path_without_a_matching_rule_is_not_found():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1" }')
+    with u.raises(gws.base.web.error.NotFound):
+        _request(root, PATH_INFO='/path_2')
+
+
+def test_a_rule_target_replaces_the_whole_path():
+    root = _rewrite_root('{ pattern "^/path_1" target "/_/command_1" }')
+    req = _request(root, PATH_INFO='/path_1/extra_1')
+    assert req.command() == 'command_1'
+    assert req.path() == ''
+
+
+def test_the_first_matching_rule_wins():
+    root = _rewrite_root('''
+        { pattern "^/path_1" target "/_/command_1" }
+        { pattern "^/path_1" target "/_/command_2" }
+    ''')
+    req = _request(root, PATH_INFO='/path_1')
+    assert req.command() == 'command_1'
+
+
+def test_reversed_rules_are_not_applied_to_requests():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1" reversed true }')
+    with u.raises(gws.base.web.error.NotFound):
+        _request(root, PATH_INFO='/path_1')
+
+
+def test_groups_are_substituted_into_the_target():
+    root = _rewrite_root('{ pattern "^/path_1/([a-z0-9_]+)/([a-z0-9_]+)$" target "/_/command_1/name_1/$2/name_2/$1" }')
+    req = _request(root, PATH_INFO='/path_1/value_1/value_2')
+    assert req.command() == 'command_1'
+    assert req.params() == {'name_1': 'value_2', 'name_2': 'value_1'}
+
+
+def test_unmatched_and_missing_groups_are_empty():
+    root = _rewrite_root('{ pattern "^/path_1(/x)?$" target "/_/command_1/name_1/a$1$5b" }')
+    req = _request(root, PATH_INFO='/path_1')
+    assert req.params() == {'name_1': 'ab'}
+
+
+def test_the_request_query_string_is_kept():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1" }')
+    req = _request(root, PATH_INFO='/path_1', QUERY_STRING='name_1=value_1')
+    assert req.params() == {'name_1': 'value_1'}
+    assert req.query_params() == {'name_1': 'value_1'}
+
+
+def test_blank_values_are_kept_after_a_rewrite():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1" }')
+    req = _request(root, PATH_INFO='/path_1', QUERY_STRING='name_1=&name_2=value_2')
+    assert req.params() == {'name_1': '', 'name_2': 'value_2'}
+
+
+def test_query_params_do_not_include_path_params():
+    root = _root()
+    req = _request(root, PATH_INFO='/_/command_1/name_1/value_1', QUERY_STRING='name_2=value_2')
+    assert req.params() == {'name_1': 'value_1', 'name_2': 'value_2'}
+    assert req.query_params() == {'name_2': 'value_2'}
+
+
+def test_the_target_query_string_comes_first():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1?name_1=value_1&name_2=value_2" }')
+    req = _request(root, PATH_INFO='/path_1', QUERY_STRING='name_1=value_3&name_3=value_4')
+    assert req.params() == {'name_1': 'value_1', 'name_2': 'value_2', 'name_3': 'value_4'}
+
+
+def test_a_trailing_question_mark_drops_the_request_query_string():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1?" }')
+    req = _request(root, PATH_INFO='/path_1', QUERY_STRING='name_1=value_1')
+    assert req.params() == {}
+
+
+def test_an_absolute_target_redirects():
+    root = _rewrite_root('{ pattern "^/path_1/(.*)$" target "https://example.com/$1" }')
+    with u.raises(gws.base.web.error.Found) as exc:
+        _request(root, PATH_INFO='/path_1/path_2', QUERY_STRING='name_1=value_1')
+    assert exc.value.location == 'https://example.com/path_2?name_1=value_1'
+
+
+def test_default_rules_map_the_home_and_project_pages():
+    root = _root()
+
+    req = _request(root, PATH_INFO='/')
+    assert req.command() == 'webPage'
+    assert req.params() == {'name': 'home'}
+
+    req = _request(root, PATH_INFO='/project/project_1')
+    assert req.command() == 'webPage'
+    assert req.params() == {'name': 'project', 'projectUid': 'project_1'}

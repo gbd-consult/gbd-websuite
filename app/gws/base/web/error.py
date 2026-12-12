@@ -4,6 +4,7 @@ from typing import Optional
 
 import gws
 import werkzeug.exceptions
+import werkzeug.utils
 
 BadRequest = werkzeug.exceptions.BadRequest
 Unauthorized = werkzeug.exceptions.Unauthorized
@@ -36,6 +37,19 @@ GatewayTimeout = werkzeug.exceptions.GatewayTimeout
 HTTPVersionNotSupported = werkzeug.exceptions.HTTPVersionNotSupported
 
 HTTPException = werkzeug.exceptions.HTTPException
+
+
+class Found(werkzeug.exceptions.HTTPException):
+    """Redirect to another URL."""
+
+    code = 302
+
+    def __init__(self, location: str):
+        super().__init__()
+        self.location = location
+
+    def get_response(self, environ=None, scope=None):
+        return werkzeug.utils.redirect(self.location, self.code)
 
 
 def from_exception(exc: Exception) -> HTTPException:

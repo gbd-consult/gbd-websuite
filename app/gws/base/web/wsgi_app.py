@@ -184,6 +184,9 @@ def handle_http_error(req: gws.WebRequester, exc: gws.base.web.error.HTTPExcepti
     #
     # @TODO: image errors
 
+    if isinstance(exc, gws.base.web.error.Found):
+        return req.error_responder(exc)
+
     if req.isApi:
         return req.api_responder(
             gws.Response(

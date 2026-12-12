@@ -11,11 +11,11 @@ web.site {
     rewriteRules [
         {
             pattern "^/$"
-            target "/index.html"
+            target "/_/webAsset/path/index.html"
         }
         {
             pattern "^/demo"
-            target "/demo.html"
+            target "/_/webAsset/path/demo.html"
         }
     ]
 }

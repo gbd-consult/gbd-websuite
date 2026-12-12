@@ -89,6 +89,12 @@ def test_parse_qs():
     assert result == {'key': ['value with spaces'], 'other': ['test']}
 
 
+def test_parse_qs_keep_blank_values():
+    qs = 'a=&b=2'
+    assert net.parse_qs(qs) == {'b': ['2']}
+    assert net.parse_qs(qs, keep_blank_values=True) == {'a': [''], 'b': ['2']}
+
+
 def test_make_qs():
     params = {'a': '1', 'b': '2'}
     result = net.make_qs(params)

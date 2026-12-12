@@ -1,11 +1,13 @@
 """WSGI requester and responder based on Werkzeug."""
 
+from typing import cast
+
 import gzip
 import io
 import os
-from typing import cast
-
+import re
 import urllib.parse
+
 import werkzeug.formparser
 import werkzeug.utils
 import werkzeug.wrappers
@@ -14,6 +16,7 @@ import werkzeug.wsgi
 import gws
 import gws.lib.jsonx
 import gws.lib.mime
+import gws.lib.net
 import gws.lib.vendor.umsgpack as umsgpack
 
 from . import error
@@ -347,11 +350,18 @@ class Requester(gws.WebRequester):
         """Parse the origin, the command, the parameters and the structured payload."""
         self._parse_origin()
 
+        path = self._wz.path
+        args = dict(self._wz.args)
+
+        w = self._apply_rewrite_rules(path)
+        if w:
+            path, qs = w
+            args = {k: v[0] for k, v in gws.lib.net.parse_qs(qs, keep_blank_values=True).items()}
+
         # the server only understands requests to /_ or /_/commandName
         # GET params can be given as query string or encoded in the path
         # like _/commandName/param1/value1/param2/value2 etc
 
-        path = self._wz.path
         path_parts = None
 
         if path == gws.c.SERVER_ENDPOINT:
@@ -372,14 +382,64 @@ class Requester(gws.WebRequester):
             self._parsed_struct = self._decode_struct(self.structInput)
             self._parsed_command = cmd or self._parsed_struct.pop(self._CMD_PARAM_NAME, '')
         else:
-            d = dict(self._wz.args)
+            d = dict(args)
             if path_parts:
                 for n in range(1, len(path_parts), 2):
                     d[path_parts[n - 1]] = path_parts[n]
             self._parsed_command = cmd or d.pop(self._CMD_PARAM_NAME, '')
             self._parsed_params = d
             self._parsed_params_lc = {k.lower(): v for k, v in d.items()}
-            self._parsed_query_params = dict(self._wz.args)
+            self._parsed_query_params = dict(args)
+
+    def _apply_rewrite_rules(self, path):
+        """Rewrite the request path with the first matching rule of the site.
+
+        The rule target replaces the whole path, with ``$1``, ``$2`` etc. replaced by
+        the pattern groups. As in nginx, a query string in the target comes before the
+        request query string, and a target ending with ``?`` drops the request query string.
+
+        Args:
+            path: Request path.
+
+        Returns:
+            The rewritten path and query string, or ``None`` if no rule matches.
+
+        Raises:
+            ``error.Found``: If the target is an absolute URL.
+        """
+
+        def find_rule():
+            for r in self.site.rewriteRules:
+                if r.reversed:
+                    continue
+                m = re.search(r.pattern, path)
+                if m:
+                    return r.target, m
+
+        w = find_rule()
+        if not w:
+            return
+
+        def group_value(ref):
+            n = int(ref.group(1))
+            return groups[n] if n < len(groups) else ''
+
+        groups = [w[1].group(0)] + [g or '' for g in w[1].groups()]
+        target = re.sub(r'\$(\d)', group_value, w[0])
+
+        target_path, sep, target_qs = target.partition('?')
+        qs = self.environ.get('QUERY_STRING', '')
+
+        if target_qs:
+            target_qs = target_qs + ('&' + qs if qs else '')
+        else:
+            target_qs = '' if sep else qs
+
+        if gws.lib.net.is_abs_url(target_path):
+            url = target_path + ('?' + target_qs if target_qs else '')
+            raise error.Found(url)
+
+        return target_path, target_qs
 
     def _parse_origin(self):
         """Determine the scheme, host, port and client address, and check the host.
