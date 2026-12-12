@@ -3,7 +3,8 @@
 The helper registers custom XML namespaces, which can then be used in
 generated XML documents. The namespaces are configured in the ``namespaces`` list and
 registered globally in :obj:`gws.lib.xmlx.namespace` when the helper is
-configured. Other code can add namespaces at run time with ``add_namespace``.
+configured, and again when it is activated, so that processes which load a saved
+configuration know them too. Other code can add namespaces at run time with ``add_namespace``.
 
 By default, a custom namespace is declared to extend the GML3 schema.
 
@@ -56,9 +57,16 @@ class Config(gws.Config):
 class Object(gws.Node):
     """XML helper, which registers custom namespaces."""
 
+    namespaces: list[gws.XmlNamespace]
+
     def configure(self):
+        self.namespaces = []
         for c in self.cfg('namespaces', default=[]):
             self.add_namespace(c)
+
+    def activate(self):
+        for ns in self.namespaces:
+            gws.lib.xmlx.namespace.register(ns)
 
     def add_namespace(self, cfg: NamespaceConfig) -> gws.XmlNamespace:
         """Create a custom namespace and register it globally.
@@ -88,4 +96,5 @@ class Object(gws.Node):
         except gws.lib.xmlx.Error as exc:
             raise gws.ConfigurationError(str(exc)) from exc
 
+        self.namespaces.append(ns)
         return ns
