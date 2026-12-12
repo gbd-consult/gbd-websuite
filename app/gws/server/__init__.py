@@ -2,10 +2,10 @@
 
 GWS runs several servers in the container: the uWSGI web server, which handles
 client and API requests, the uWSGI spool server, which runs background jobs and
-the monitor, the frontend NGINX proxy and, in a container, an ``rsyslogd``
-daemon for logging. This package configures these servers, creates their
-configuration files and the start script, and handles server starts, reloads
-and reconfigurations.
+the monitor, and the frontend NGINX proxy. All of them run as the run user
+(``GWS_UID``/``GWS_GID``) and log to the container's stdout/stderr. This package
+configures these servers, creates their configuration files, and handles server
+starts, reloads and reconfigurations.
 
 Submodules:
 
@@ -13,8 +13,8 @@ Submodules:
   (``Config`` and the configs for the web and spool servers, the monitor,
   logging and QGIS).
 - ``manager``: the server manager (``gws.ServerManager``), which applies config
-  defaults and environment overrides and renders the configuration files and
-  the start script from templates.
+  defaults and environment overrides and renders the configuration files from
+  templates.
 - ``control``: functions that start, reconfigure and reload the servers, and
   test the configuration.
 - ``cli``: the ``server`` command-line commands, which delegate to ``control``.
@@ -23,17 +23,14 @@ Submodules:
 - ``spool``: the spool server application and the job queue functions.
 - ``uwsgi_module``: access to the ``uwsgi`` module, which only exists inside
   a uWSGI process.
-- ``templates``: default templates for the nginx, uWSGI and syslog configs and
-  the start script.
+- ``templates``: default templates for the nginx and uWSGI configs.
 
 The configuration files are rendered from templates, which can be replaced in
 the ``server.templates`` config. These template subjects are used:
 
-- ``server.rsyslog_config``: the embedded ``rsyslogd`` daemon, only in a container
 - ``server.uwsgi_config``: the uWSGI backends, the ``uwsgi`` argument holds the
   backend name (``web`` or ``spool``)
 - ``server.nginx_config``: the frontend NGINX proxy
-- ``server.start_script``: the shell script that starts the servers
 
 Each template receives a :obj:`gws.server.manager.TemplateArgs` object as
 arguments. By default, text-only templates from the ``templates`` directory
@@ -41,17 +38,19 @@ are used.
 
 The startup sequence is the following:
 
-- the main script ``bin/gws`` invokes the ``server start`` command in :obj:`gws.server.cli`
+- the main script ``bin/gws`` runs ``bin/_run.py``, which, if started as root,
+  creates the run user, hands the var and temporary directories and the
+  stdout/stderr pipes over to it and re-runs itself as that user
+- as the run user, ``_run.py`` empties the temporary directory, sets up the
+  CA bundle and runs the ``server start`` command in :obj:`gws.server.cli`
 - the CLI delegates to :obj:`gws.server.control`
 - ``control`` configures the application (:obj:`gws.base.application.core.Object`)
   and stores the configuration
 - the application creates the server manager (:obj:`gws.server.manager.Object`)
   and the monitor (:obj:`gws.server.monitor.Object`)
 - ``control`` makes the manager write the configuration files for the servers
-  and the start script
-- control returns to ``bin/gws``, which executes the start script
-- the script starts ``rsyslogd``, the uWSGI backends and finally NGINX, which
-  keeps running in the foreground
+- ``control`` starts the uWSGI backends in the background and replaces its own
+  process with NGINX, which keeps running in the foreground
 
 On configure, the manager fills in the defaults of the ``server`` config and
 its subsections, maps the deprecated ``enabled`` keys to ``withWeb``,

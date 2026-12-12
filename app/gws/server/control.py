@@ -1,13 +1,13 @@
 """Functions to start, reconfigure and reload the servers."""
 
+import os
+import sys
+
 import gws
 import gws.config
 import gws.lib.datetimex
 import gws.lib.osx
 import gws.lib.watcher
-
-# see bin/gws
-_SERVER_START_SCRIPT = f'{gws.c.VAR_DIR}/server.sh'
 
 _PID_PATHS = {
     'web': f'{gws.c.PIDS_DIR}/web.uwsgi.pid',
@@ -17,9 +17,10 @@ _PID_PATHS = {
 
 
 def start(manifest_path='', config_path=''):
-    """Configure the application and write the server configuration files and the start script.
+    """Configure the application, write the server configuration files and start the servers.
 
-    Called once on the container start. The start script itself is executed by ``bin/gws``.
+    Called once on the container start, as the run user (see ``bin/_run.py``).
+    Starts the uWSGI backends in the background, then replaces the current process with NGINX.
     Exits the process with code 1 if the web server is already running.
 
     Args:
@@ -33,7 +34,15 @@ def start(manifest_path='', config_path=''):
         gws.log.error(f'server already running')
         gws.u.exit(1)
     root = configure_and_store(manifest_path, config_path, is_starting=True)
-    root.app.serverMgr.create_server_configs(gws.c.SERVER_DIR, _SERVER_START_SCRIPT, _PID_PATHS)
+    paths = root.app.serverMgr.create_server_configs(gws.c.SERVER_DIR, _PID_PATHS)
+
+    for srv in ['web', 'spool']:
+        if paths.get(srv):
+            gws.lib.osx.run_nowait(['uwsgi', '--ini', paths[srv]])
+
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execvp('nginx', ['nginx', '-c', paths['nginx']])
 
 
 def reconfigure(manifest_path='', config_path=''):
@@ -52,7 +61,7 @@ def reconfigure(manifest_path='', config_path=''):
         gws.log.error(f'server not running')
         gws.u.exit(1)
     root = configure_and_store(manifest_path, config_path, is_starting=False)
-    root.app.serverMgr.create_server_configs(gws.c.SERVER_DIR, _SERVER_START_SCRIPT, _PID_PATHS)
+    root.app.serverMgr.create_server_configs(gws.c.SERVER_DIR, _PID_PATHS)
     reload_all()
 
 

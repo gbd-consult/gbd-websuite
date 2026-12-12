@@ -1,8 +1,8 @@
 """System directories, role names and other constants."""
 
-from . import env
-
 import os
+
+from . import env
 
 APP_DIR = os.path.abspath(os.path.dirname(__file__) + '/../..')
 
@@ -65,8 +65,8 @@ DENY = 0
 
 PUBLIC = 'allow all'
 
-JS_BUNDLE = "app.bundle.json"
+JS_BUNDLE = 'app.bundle.json'
 JS_VENDOR_BUNDLE = 'vendor.bundle.js'
 
-# uid for the root.application 
+# uid for the root.application
 APPLICATION_UID = '1'

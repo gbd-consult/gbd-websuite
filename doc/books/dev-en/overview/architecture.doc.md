@@ -9,9 +9,8 @@
 | nginx | public HTTP server: rewrite rules, static files, proxy to the web application |
 | uWSGI web | the web application, several worker processes |
 | uWSGI spool | background jobs and the monitor |
-| rsyslog | collects the logs of all processes (in a container only) |
 
-nginx and the web application communicate over a unix socket. The number of workers and timeouts are set in the `server` section of the configuration, see <% pyapi('gws.server.core.Config') %>.
+All processes run as the run user (`GWS_UID`/`GWS_GID`) and log to the container's stdout/stderr. nginx and the web application communicate over a unix socket. The number of workers and timeouts are set in the `server` section of the configuration, see <% pyapi('gws.server.core.Config') %>.
 
 ## Configuration lifecycle ::
 

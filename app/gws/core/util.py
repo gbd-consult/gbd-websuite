@@ -1,5 +1,7 @@
 """General utilities, available as ``gws.u``."""
 
+from typing import Optional, TypeVar, Union, cast
+
 import fcntl
 import hashlib
 import json
@@ -12,7 +14,6 @@ import sys
 import threading
 import time
 import urllib.parse
-from typing import Optional, TypeVar, Union, cast
 
 from . import const, log
 
@@ -864,14 +865,12 @@ def read_file_b(path: str) -> bytes:
         raise
 
 
-def write_file(path: str, s: str, user: int = None, group: int = None):
+def write_file(path: str, s: str):
     """Write a text file atomically, via a temporary file in the same directory.
 
     Args:
         path: File path.
         s: Text content, encoded as UTF-8.
-        user: File owner, defaults to ``const.UID``.
-        group: File group, defaults to ``const.GID``.
 
     Returns:
         The file path.
@@ -880,17 +879,15 @@ def write_file(path: str, s: str, user: int = None, group: int = None):
         Exception: Write errors are logged and raised again.
     """
 
-    return write_file_b(path, s.encode('utf8'), user, group)
+    return write_file_b(path, s.encode('utf8'))
 
 
-def write_file_b(path: str, s: str | bytes, user: int = None, group: int = None):
+def write_file_b(path: str, s: str | bytes):
     """Write a binary file atomically, via a temporary file in the same directory.
 
     Args:
         path: File path.
         s: Content. A string is encoded as UTF-8.
-        user: File owner, defaults to ``const.UID``.
-        group: File group, defaults to ``const.GID``.
 
     Returns:
         The file path.
@@ -905,7 +902,6 @@ def write_file_b(path: str, s: str | bytes, user: int = None, group: int = None)
     try:
         with open(tmp, 'wb') as fp:
             fp.write(s)
-        chown_default(tmp, user, group)
         os.replace(tmp, path)
         return path
     except Exception as exc:
@@ -961,15 +957,13 @@ def dirname(path):
     return os.path.dirname(path)
 
 
-def ensure_dir(dir_path: str, base_dir: str = None, mode: int = 0o755, user: int = None, group: int = None) -> str:
+def ensure_dir(dir_path: str, base_dir: str = None, mode: int = 0o755) -> str:
     """Check if a (possibly nested) directory exists and create it if it does not.
 
     Args:
         dir_path: Path to a directory. Must be absolute without ``base_dir`` and relative with it.
         base_dir: Base directory.
         mode: Directory creation mode.
-        user: Directory owner, defaults to ``const.UID``.
-        group: Directory group, defaults to ``const.GID``.
 
     Returns:
         The path to the directory.
@@ -998,7 +992,6 @@ def ensure_dir(dir_path: str, base_dir: str = None, mode: int = 0o755, user: int
         if path and not os.path.isdir(path):
             try:
                 os.mkdir(path, mode)
-                chown_default(path, user, group)
             except FileExistsError:
                 pass
 
@@ -1009,20 +1002,6 @@ def ensure_system_dirs():
     """Create all system directories listed in ``const.ALL_DIRS``."""
     for d in const.ALL_DIRS:
         ensure_dir(d)
-
-
-def chown_default(path, user=None, group=None):
-    """Change the owner of a path, ignoring errors.
-
-    Args:
-        path: A path.
-        user: Owner, defaults to ``const.UID``.
-        group: Group, defaults to ``const.GID``.
-    """
-    try:
-        os.chown(path, user or const.UID, group or const.GID)
-    except OSError:
-        pass
 
 
 _ephemeral_state = dict(
@@ -1293,7 +1272,6 @@ def serialize_to_path(obj, path):
     with open(tmp, 'wb') as fp:
         pickle.dump(obj, fp)
     os.replace(tmp, path)
-    chown_default(path)
     return path
 
 

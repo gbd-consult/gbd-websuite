@@ -1,10 +1,8 @@
 @import gws
 
 [uwsgi]
-daemonize = true
 master = true
-uid = {gws.c.UID}
-gid = {gws.c.GID}
+log-master = true
 chmod-socket = 777
 die-on-term = true
 pythonpath = {gws.c.APP_DIR}
@@ -23,7 +21,7 @@ buffer-size = 32768
 @end
 
 @if uwsgi == 'web'
-    logger = syslog:WEB,local6
+    log-encoder = format ${{strftime:%%Y%%m%%d%%H%%M%%S}} WEB: ${{msgnl}}
     harakiri = {root.app.cfg('server.web.timeout')}
     processes = {root.app.cfg('server.web.workers')}
     lazy-apps = true
@@ -35,7 +33,7 @@ buffer-size = 32768
 @end
 
 @if uwsgi == 'spool'
-    logger = syslog:SPOOL,local6
+    log-encoder = format ${{strftime:%%Y%%m%%d%%H%%M%%S}} SPOOL: ${{msgnl}}
     harakiri = {root.app.cfg('server.spool.timeout')}
     processes = {root.app.cfg('server.spool.workers')}
     pidfile = {spoolPid}

@@ -77,15 +77,6 @@ def test_rename(tmp_path):
     assert p.read_text() == 'test'
 
 
-def test_chown():
-    # @TODO must be root for that
-    pass
-    # p = _executable('...')
-    # osx.chown(p, user=333, group=444)
-    # assert os.stat(p).st_uid == 333
-    # assert os.stat(p).st_gid == 444
-
-
 def test_file_mtime(tmp_path):
     d = tmp_path / "sub"
     d.mkdir()

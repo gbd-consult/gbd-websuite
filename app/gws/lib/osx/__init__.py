@@ -3,7 +3,7 @@
 This package wraps common operating system tasks used throughout GWS:
 
 - running external commands (``run``, ``run_nowait``),
-- file system operations (``unlink``, ``rename``, ``copy``, ``rmdir``, ``touch``, ``chown``),
+- file system operations (``unlink``, ``rename``, ``copy``, ``rmdir``, ``touch``),
 - file information (``file_mtime``, ``file_age``, ``file_size``, ``file_checksum``),
 - searching directories (``find_files``, ``find_directories``),
 - path manipulation (``parse_path``, ``abs_path``, ``rel_path``, ``abs_web_path``),
@@ -176,28 +176,14 @@ def rename(src: _Path, dst: _Path):
     shutil.move(_to_str(src), _to_str(dst))
 
 
-def chown(path: _Path, user: int = None, group: int = None):
-    """Change the owner and group of a path.
-
-    Args:
-        path: File path.
-        user: User ID, defaults to ``gws.c.UID``.
-        group: Group ID, defaults to ``gws.c.GID``.
-    """
-    os.chown(path, user or gws.c.UID, group or gws.c.GID)
-
-
-def copy(src: _Path, dst: _Path, user: int = None, group: int = None):
-    """Copy a file and set the owner of the copy.
+def copy(src: _Path, dst: _Path):
+    """Copy a file.
 
     Args:
         src: Source path.
         dst: Destination path.
-        user: User ID of the copy, defaults to ``gws.c.UID``.
-        group: Group ID of the copy, defaults to ``gws.c.GID``.
     """
     shutil.copyfile(src, dst)
-    os.chown(dst, user or gws.c.UID, group or gws.c.GID)
 
 
 def rmdir(path: _Path) -> bool:
@@ -348,6 +334,9 @@ def process_rss_size(unit: str = 'm') -> float:
 def user_info(uid=None, gid=None) -> dict:
     """Return user and group information.
 
+    Ids without a passwd or group entry (e.g. with ``docker run -u``) get their number as the name,
+    ``$HOME`` (or ``/``) as the home directory and the group ID of the current process.
+
     Args:
         uid: User ID. Defaults to the user ID of the current process.
         gid: Group ID. Defaults to the user's primary group ID.
@@ -358,21 +347,32 @@ def user_info(uid=None, gid=None) -> dict:
     """
 
     uid = uid or os.getuid()
-    u = pwd.getpwuid(uid)
 
-    r = dict(
-        pw_name=u.pw_name,
-        pw_uid=u.pw_uid,
-        pw_gid=u.pw_gid,
-        pw_dir=u.pw_dir,
-        pw_shell=u.pw_shell,
-    )
+    try:
+        u = pwd.getpwuid(uid)
+        r = dict(
+            pw_name=u.pw_name,
+            pw_uid=u.pw_uid,
+            pw_gid=u.pw_gid,
+            pw_dir=u.pw_dir,
+            pw_shell=u.pw_shell,
+        )
+    except KeyError:
+        r = dict(
+            pw_name=str(uid),
+            pw_uid=uid,
+            pw_gid=os.getgid(),
+            pw_dir=os.getenv('HOME') or '/',
+            pw_shell='',
+        )
 
     gid = gid or r['pw_gid']
-    g = grp.getgrgid(gid)
 
-    r['gr_name'] = g.gr_name
-    r['gr_gid'] = g.gr_gid
+    try:
+        r['gr_name'] = grp.getgrgid(gid).gr_name
+    except KeyError:
+        r['gr_name'] = str(gid)
+    r['gr_gid'] = gid
 
     return r
 

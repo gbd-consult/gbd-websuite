@@ -27,14 +27,12 @@ Die Dokumente, die der Server für seine Dienste ausliefert, entstehen aus Vorla
 
 Betroffen sind vor allem die XML-Dokumente der OWS-Dienste – etwa die Capabilities eines WMS oder die FeatureInfo-Antworten –, aber auch die Konfigurationsdateien, die der Server für seine internen Prozesse erzeugt. In den meisten Installationen genügen die mitgelieferten Vorlagen; eigene brauchen Sie erst, wenn die Ausgabe einer besonderen Vorgabe folgen muss, etwa einer INSPIRE-konformen Struktur.
 
-Die Konfiguration der eingebetteten Dienste entsteht bei jedem Konfigurationslauf neu. Unter `server.templates` können Sie die zugrunde liegenden Vorlagen über ihr *Subject* ersetzen; vier sind definiert:
+Die Konfiguration der eingebetteten Dienste entsteht bei jedem Konfigurationslauf neu. Unter `server.templates` können Sie die zugrunde liegenden Vorlagen über ihr *Subject* ersetzen; zwei sind definiert:
 
 | Subject | erzeugt |
 |---|---|
 | `server.nginx_config` | `nginx.conf` für den vorgeschalteten Webserver |
 | `server.uwsgi_config` | die Konfiguration je uWSGI-Prozess – `uwsgi_web.ini`, `uwsgi_spool.ini` |
-| `server.rsyslog_config` | `syslog.conf` für den eingebetteten `rsyslogd`, nur im Container |
-| `server.start_script` | das Startskript des Servers |
 
 `server.uwsgi_config` wird dabei mehrfach ausgewertet, einmal je Prozess; welcher gemeint ist, steht der Vorlage im Argument `uwsgi` zur Verfügung.
 

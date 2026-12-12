@@ -88,7 +88,7 @@ class Config(gws.Config):
     """Run the monitor. The monitor runs in the spool server and requires ``withSpool``."""
 
     templates: Optional[list[gws.ext.config.template]]
-    """Templates for the nginx, uWSGI and syslog configs and the start script."""
+    """Templates for the nginx and uWSGI configs."""
 
     autoRun: str = ''
     """Shell command to run before the server start, ignored. (deprecated in 8.2)"""

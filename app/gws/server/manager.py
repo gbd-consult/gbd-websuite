@@ -1,4 +1,4 @@
-"""Server manager, which creates the server configuration files and the start script."""
+"""Server manager, which creates the server configuration files."""
 
 from typing import cast
 
@@ -42,10 +42,6 @@ class TemplateArgs(gws.TemplateArgs):
     """Spooler pid path."""
     spoolSocket: str
     """Spooler socket path."""
-    syslogConfig: str
-    """Syslog config path."""
-    syslogPid: str
-    """Syslog pid path."""
     webConfig: str
     """Web server config path."""
     webPid: str
@@ -60,10 +56,8 @@ _DEFAULT_SPOOL_TIMEOUT = 300
 _SERVER_DIR = gws.u.dirname(__file__)
 
 _DEFAULT_TEMPLATES = [
-    gws.Config(type='text', subject='server.rsyslog_config', path=f'{_SERVER_DIR}/templates/rsyslog_config.cx.txt'),
     gws.Config(type='text', subject='server.nginx_config', path=f'{_SERVER_DIR}/templates/nginx_config.cx.txt'),
     gws.Config(type='text', subject='server.uwsgi_config', path=f'{_SERVER_DIR}/templates/uwsgi_config.cx.txt'),
-    gws.Config(type='text', subject='server.start_script', path=f'{_SERVER_DIR}/templates/start_script.cx.txt'),
 ]
 
 
@@ -128,8 +122,8 @@ class Object(gws.ServerManager):
         """Create the templates from the ``templates`` config and add the default templates."""
         gws.config.util.configure_templates_for(self, extra=_DEFAULT_TEMPLATES)
 
-    def create_server_configs(self, target_dir, script_path, pid_paths):
-        ui = gws.lib.osx.user_info(gws.c.UID, gws.c.GID)
+    def create_server_configs(self, target_dir, pid_paths):
+        ui = gws.lib.osx.user_info()
 
         args = TemplateArgs(
             root=self.root,
@@ -145,16 +139,10 @@ class Object(gws.ServerManager):
             spoolConfig='',
             spoolPid=pid_paths['spool'],
             spoolSocket=f'{gws.c.TMP_DIR}/spool.uwsgi.sock',
-            syslogConfig='',
-            syslogPid='',
             webConfig='',
             webPid=pid_paths['web'],
             webSocket=f'{gws.c.TMP_DIR}/web.uwsgi.sock',
         )
-
-        if args.inContainer:
-            args.syslogPid = f'{gws.c.PIDS_DIR}/rsyslogd.pid'
-            args.syslogConfig = self._create_config('server.rsyslog_config', f'{target_dir}/syslog.conf', args)
 
         if self.cfg('withWeb'):
             args.uwsgi = 'web'
@@ -166,7 +154,11 @@ class Object(gws.ServerManager):
 
         args.nginxConfig = self._create_config('server.nginx_config', f'{target_dir}/nginx.conf', args, True)
 
-        self._create_config('server.start_script', script_path, args)
+        return {
+            'web': args.webConfig,
+            'spool': args.spoolConfig,
+            'nginx': args.nginxConfig,
+        }
 
     def _create_config(self, subject: str, path: str, args: TemplateArgs, is_nginx=False) -> str:
         """Render a template, normalize the whitespace and write the result to a file, return the path.

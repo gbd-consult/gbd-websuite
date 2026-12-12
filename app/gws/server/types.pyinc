@@ -2,19 +2,22 @@ class ServerManager(Node):
     """Server configuration manager.
 
     Holds the ``server`` configuration and creates the configuration files for
-    the embedded servers and the server start script.
+    the embedded servers.
     """
 
     templates: list['Template']
-    """Templates for the server configuration files and the start script."""
+    """Templates for the server configuration files."""
 
-    def create_server_configs(self, target_dir: str, script_path: str, pid_paths: dict):
-        """Create the server configuration files and the start script.
+    def create_server_configs(self, target_dir: str, pid_paths: dict) -> dict:
+        """Create the server configuration files.
 
         Args:
             target_dir: Directory for the configuration files.
-            script_path: Path of the start script.
             pid_paths: Paths of the pid files, keyed by server name (``web``, ``spool``, ``nginx``).
+
+        Returns:
+            Paths of the configuration files, keyed by server name (``web``, ``spool``, ``nginx``),
+            an empty string for a server that is not enabled.
         """
 
 
