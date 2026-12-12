@@ -256,6 +256,15 @@ def test_write_qgis_project_keeps_qgis_locks(root: gws.Root, tmp_path):
     assert el.get('readOnly') == '1'
 
 
+def test_remove_elements_removes_adjacent_elements():
+    root_el = gws.lib.xmlx.from_string('<a><b id="1"/><b id="2"/><b id="3"/></a>')
+    tr = packager.QgisXmlTransformer()
+    tr.toRemove = root_el.children()[:2]
+    tr.remove_elements(root_el, None)
+
+    assert [el.get('id') for el in root_el.children()] == ['3']
+
+
 def test_write_qgis_project_keeps_the_source(root: gws.Root, tmp_path):
     _package(root, tmp_path, withQgis=True)
 

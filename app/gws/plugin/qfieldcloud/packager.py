@@ -716,6 +716,5 @@ class QgisXmlTransformer:
         if el in self.toRemove:
             parent_el.remove(el)
             return
-        ns = el.children()
-        for n in ns:
+        for n in list(el.children()):
             self.remove_elements(n, el)
