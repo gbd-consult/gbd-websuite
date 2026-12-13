@@ -7772,7 +7772,7 @@ class WebResponder:
             keep_existing: If True, keep existing header, otherwise replace it.
         """
 
-    def add_headers(self, headers: dict[str, str], keep_existing: bool = True):
+    def add_headers(self, headers: dict[str, str], keep_existing: bool = False):
         """Add multiple headers, optionally keeping existing ones.
 
         Args:
