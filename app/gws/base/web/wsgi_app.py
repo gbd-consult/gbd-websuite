@@ -69,6 +69,8 @@ def handle_request(root: gws.Root, environ) -> gws.WebResponder:
 
     Creates a requester for the application web site, parses the request and runs
     the middleware and the action. Errors are converted to error responses.
+    The response headers of the site are added to every response, unless the
+    response already has them.
 
     Args:
         root: Object tree root.
@@ -78,7 +80,13 @@ def handle_request(root: gws.Root, environ) -> gws.WebResponder:
         A responder.
     """
     req = gws.base.web.wsgi.Requester(root, environ, root.app.webMgr.site)
+    res = handle_request_2(root, req)
+    res.add_headers(req.site.responseHeaders, keep_existing=True)
+    return res
 
+
+def handle_request_2(root: gws.Root, req: gws.WebRequester) -> gws.WebResponder:
+    """Parse the request and run the middleware and the action."""
     try:
         req.parse()
     except Exception as exc:

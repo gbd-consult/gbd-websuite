@@ -7763,12 +7763,21 @@ class WebResponder:
             status: HTTP status code.
         """
 
-    def add_header(self, key: str, value: str):
-        """Add a header.
+    def add_header(self, key: str, value: str, keep_existing: bool = False):
+        """Add a header, optionally keeping existing ones.
 
         Args:
             key: Header name.
             value: Header value.
+            keep_existing: If True, keep existing header, otherwise replace it.
+        """
+
+    def add_headers(self, headers: dict[str, str], keep_existing: bool = True):
+        """Add multiple headers, optionally keeping existing ones.
+
+        Args:
+            headers: Dictionary of header names and values.
+            keep_existing: If True, keep existing headers, otherwise replace them.
         """
 
     def set_body(self, body: str | bytes):
@@ -7812,6 +7821,8 @@ class WebCors(Data):
     """Methods allowed in cross-origin requests."""
     allowOrigin: str
     """Origins allowed to make cross-origin requests."""
+    maxAge: int
+    """Maximum age for CORS preflight requests."""
 
 
 class WebManager(Node):
@@ -7836,6 +7847,8 @@ class WebSite(Node):
     """URL rewrite rules."""
     proxyCount: int
     """Number of proxies in front of the server."""
+    responseHeaders: dict[str, str]
+    """Security and CORS headers added to every response of the application."""
     ssl: bool
     """The site is served over https."""
     staticRoot: WebDocumentRoot

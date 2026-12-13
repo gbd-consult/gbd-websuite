@@ -1,5 +1,8 @@
+import werkzeug.test
+
 import gws
 import gws.base.web.wsgi
+import gws.base.web.wsgi_app
 import gws.test.util as u
 
 
@@ -215,3 +218,56 @@ def test_default_rules_map_the_home_and_project_pages():
     req = _request(root, PATH_INFO='/project/project_1')
     assert req.command() == 'webPage'
     assert req.params() == {'name': 'project', 'projectUid': 'project_1'}
+
+
+def _app_response(root, path, method='GET'):
+    client = werkzeug.test.Client(gws.base.web.wsgi_app.make_application(root))
+    return client.open(path, method=method)
+
+
+def test_security_headers_are_added_to_app_responses():
+    root = _root('contentSecurityPolicy "csp_1" permissionsPolicy "pp_1" xFrameOptions "SAMEORIGIN"')
+    for res in [
+        _app_response(root, '/_/command_1'),
+        _app_response(root, '/path_1'),
+        _app_response(root, '/_', method='OPTIONS'),
+    ]:
+        assert res.headers['Content-Security-Policy'] == 'csp_1'
+        assert res.headers['Permissions-Policy'] == 'pp_1'
+        assert res.headers['X-Frame-Options'] == 'SAMEORIGIN'
+        assert res.headers['Referrer-Policy'] == 'strict-origin-when-cross-origin'
+        assert res.headers['X-Content-Type-Options'] == 'nosniff'
+        assert 'Access-Control-Allow-Origin' not in res.headers
+
+
+def test_empty_security_options_are_not_sent():
+    root = _root('contentSecurityPolicy "" permissionsPolicy "" xFrameOptions ""')
+    res = _app_response(root, '/_/command_1')
+    assert 'Content-Security-Policy' not in res.headers
+    assert 'Permissions-Policy' not in res.headers
+    assert 'X-Frame-Options' not in res.headers
+    assert res.headers['X-Content-Type-Options'] == 'nosniff'
+
+
+def test_cors_headers_come_from_the_config():
+    root = _root('cors { allowOrigin "https://example.com" allowCredentials true allowHeaders "header_1" maxAge 10 }')
+    res = _app_response(root, '/_', method='OPTIONS')
+    assert res.headers['Access-Control-Allow-Origin'] == 'https://example.com'
+    assert res.headers['Access-Control-Allow-Credentials'] == 'true'
+    assert res.headers['Access-Control-Allow-Headers'] == 'header_1'
+    assert res.headers['Access-Control-Allow-Methods'] == 'POST, OPTIONS'
+    assert res.headers['Access-Control-Max-Age'] == '10'
+
+
+def test_headers_set_by_the_response_are_kept(monkeypatch):
+    root = _root('xFrameOptions "SAMEORIGIN"')
+
+    def handle(root, req):
+        res = gws.base.web.wsgi.Responder(response='', status=200)
+        res.add_header('X-Frame-Options', 'DENY')
+        return res
+
+    monkeypatch.setattr(gws.base.web.wsgi_app, 'handle_request_2', handle)
+    res = _app_response(root, '/_/command_1')
+    assert res.headers.getlist('X-Frame-Options') == ['DENY']
+    assert res.headers['X-Content-Type-Options'] == 'nosniff'

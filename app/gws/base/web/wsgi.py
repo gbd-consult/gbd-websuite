@@ -49,8 +49,14 @@ class Responder(gws.WebResponder):
     def delete_cookie(self, key, **kwargs):
         self._wz.delete_cookie(key, **kwargs)
 
-    def add_header(self, key, value):
-        self._wz.headers.add(key, value)
+    def add_header(self, key, value, keep_existing=False):
+        if keep_existing and key in self._wz.headers:
+            return
+        self._wz.headers.set(key, value)
+
+    def add_headers(self, headers, keep_existing=False):
+        for key, value in headers.items():
+            self.add_header(key, value, keep_existing=keep_existing)
 
     def set_status(self, status):
         self._wz.status_code = int(status)

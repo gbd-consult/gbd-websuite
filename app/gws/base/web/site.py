@@ -129,6 +129,7 @@ class Object(gws.WebSite):
         self.contentSecurityPolicy = self.cfg('contentSecurityPolicy')
         self.permissionsPolicy = self.cfg('permissionsPolicy')
         self.xFrameOptions = self.cfg('xFrameOptions')
+        self.responseHeaders = self._response_headers()
         # deprecated
         if self.cfg('errorPage'):
             self.root.config_warning('"web.site.errorPage" is deprecated')
@@ -215,3 +216,30 @@ class Object(gws.WebSite):
             return re.sub(r.pattern, t, path)            
         
         return path
+
+    def _response_headers(self):
+        """Create the security and CORS headers from the configuration."""
+        h = {}
+
+        if self.contentSecurityPolicy:
+            h['Content-Security-Policy'] = self.contentSecurityPolicy
+        if self.permissionsPolicy:
+            h['Permissions-Policy'] = self.permissionsPolicy
+        if self.xFrameOptions:
+            h['X-Frame-Options'] = self.xFrameOptions
+        h['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        h['X-Content-Type-Options'] = 'nosniff'
+
+        c = self.corsOptions
+        if c:
+            if c.allowOrigin:
+                h['Access-Control-Allow-Origin'] = c.allowOrigin
+            if c.allowCredentials:
+                h['Access-Control-Allow-Credentials'] = 'true'
+            if c.allowHeaders:
+                h['Access-Control-Allow-Headers'] = c.allowHeaders
+            h['Access-Control-Allow-Methods'] = c.allowMethods or 'POST, OPTIONS'
+            if c.maxAge:
+                h['Access-Control-Max-Age'] = str(c.maxAge)
+
+        return h
