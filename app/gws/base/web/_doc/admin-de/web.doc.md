@@ -41,17 +41,26 @@ Lädt eine Datei nicht, obwohl sie vorhanden und der Pfad richtig ist, prüfen S
 
 Damit aus internen Aufrufen lesbare Adressen werden, kennt jede Webseite Rewrite-Regeln. Sie bilden eingehende URLs auf interne Aufrufe ab und bringen umgekehrt selbst erzeugte Adressen wieder in ihre lesbare Form. Das betrifft insbesondere den [dynamischen Endpunkt](/admin-de/themen/grundlagen/anfragen) und die Adressen der OWS-Dienste.
 
-Sie führen die Regeln unter `rewriteRules` auf; jede Regel kennt drei Eigenschaften:
+Sie führen die Regeln unter `rewriteRules` auf; jede Regel kennt vier Eigenschaften:
 
 | Eigenschaft | Bedeutung |
 |---|---|
 | `pattern` | regulärer Ausdruck, gegen den die Adresse geprüft wird |
 | `target` | Zieladresse, mit `$1`, `$2` … für die geklammerten Teile des Musters |
 | `reversed` | Regel gilt für die Rückrichtung, Voreinstellung `false` |
+| `redirect` | leitet den Browser auf das Ziel um, statt es im Server aufzurufen, Voreinstellung `false` |
 
 Ein `target` ohne führenden Schrägstrich wird um einen ergänzt, sofern es keine vollständige URL ist.
 
-Die Regeln der Hinrichtung wertet nicht die WebSuite aus: Sie landen als `rewrite`-Anweisungen in der Konfiguration des vorgeschalteten nginx, in der Reihenfolge der Liste. Die erste passende Regel gewinnt. Eine Änderung wirkt sich deshalb erst aus, wenn der Server die Konfiguration neu erzeugt hat.
+Die WebSuite prüft die Regeln der Hinrichtung in der Reihenfolge der Liste; die erste passende Regel gewinnt, ihr Ziel ersetzt die ganze Adresse. Statische Dokumente gehen vor: Liegt unter der angefragten Adresse eine Datei im `root`-Verzeichnis, wird sie ausgeliefert, ohne dass eine Regel geprüft wird. Ein Query-String im Ziel steht vor dem der Anfrage; ein Ziel, das mit `?` endet, verwirft den Query-String der Anfrage.
+
+Das Ziel einer Regel ist ein Aufruf des Servers (`/_/…`) oder eine vollständige URL; auf eine vollständige URL wird der Browser umgeleitet. Ein Ziel, das auf ein statisches Dokument zeigt, braucht `redirect true`: Der Browser ruft dann die Zieladresse selbst auf, und die Datei wird von dort ausgeliefert. Die Umleitung ist vorübergehend (`302`), die Adresszeile zeigt danach das Ziel.
+
+```javascript
+rewriteRules+ { pattern "^/hilfe$" target "/doku/hilfe.html" redirect true }
+```
+
+Eine Umleitung, deren Ziel wieder auf das eigene Muster passt, etwa `^/a` nach `/a/b`, führt in eine Schleife.
 
 ### Die eingebauten Standardregeln
 
@@ -74,7 +83,7 @@ Mit `withDefaultRewriteRules false` unterbleibt das Hinzufügen vollständig —
 
 ### Regeln für die Rückrichtung
 
-Eine Regel mit `reversed true` beschreibt den umgekehrten Weg: Sie wird nicht an nginx weitergereicht, sondern von der WebSuite verwendet, wenn diese selbst eine öffentliche Adresse aus einem internen Pfad bildet. Nur so erscheinen in erzeugten Dokumenten — etwa in den Capabilities eines OWS-Dienstes — die lesbaren Adressen statt der internen.
+Eine Regel mit `reversed true` beschreibt den umgekehrten Weg: Die WebSuite verwendet sie nicht für eingehende Anfragen, sondern wenn sie selbst eine öffentliche Adresse aus einem internen Pfad bildet; `redirect` hat hier keine Wirkung. Nur so erscheinen in erzeugten Dokumenten — etwa in den Capabilities eines OWS-Dienstes — die lesbaren Adressen statt der internen.
 
 ### Veraltet: `rewrite`
 

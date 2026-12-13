@@ -411,27 +411,29 @@ class Requester(gws.WebRequester):
             The rewritten path and query string, or ``None`` if no rule matches.
 
         Raises:
-            ``error.Found``: If the target is an absolute URL.
+            ``error.Found``: If the target is an absolute URL or the rule has ``redirect`` set.
         """
 
         def find_rule():
-            for r in self.site.rewriteRules:
-                if r.reversed:
+            for rule in self.site.rewriteRules:
+                if rule.reversed:
                     continue
-                m = re.search(r.pattern, path)
+                m = re.search(rule.pattern, path)
                 if m:
-                    return r.target, m
+                    return rule, m
 
         w = find_rule()
         if not w:
             return
 
+        rule, m = w
+
         def group_value(ref):
             n = int(ref.group(1))
             return groups[n] if n < len(groups) else ''
 
-        groups = [w[1].group(0)] + [g or '' for g in w[1].groups()]
-        target = re.sub(r'\$(\d)', group_value, w[0])
+        groups = [m.group(0)] + [g or '' for g in m.groups()]
+        target = re.sub(r'\$(\d)', group_value, rule.target)
 
         target_path, sep, target_qs = target.partition('?')
         qs = self.environ.get('QUERY_STRING', '')
@@ -441,7 +443,7 @@ class Requester(gws.WebRequester):
         else:
             target_qs = '' if sep else qs
 
-        if gws.lib.net.is_abs_url(target_path):
+        if rule.redirect or gws.lib.net.is_abs_url(target_path):
             url = target_path + ('?' + target_qs if target_qs else '')
             raise error.Found(url)
 

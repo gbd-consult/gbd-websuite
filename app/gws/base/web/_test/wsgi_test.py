@@ -208,6 +208,33 @@ def test_an_absolute_target_redirects():
     assert exc.value.location == 'https://example.com/path_2?name_1=value_1'
 
 
+def test_a_redirect_rule_redirects_to_a_relative_target():
+    root = _rewrite_root('{ pattern "^/path_1/(.*)$" target "/path_2/$1.html" redirect true }')
+    with u.raises(gws.base.web.error.Found) as exc:
+        _request(root, PATH_INFO='/path_1/file_1', QUERY_STRING='name_1=value_1')
+    assert exc.value.location == '/path_2/file_1.html?name_1=value_1'
+
+
+def test_a_redirect_rule_without_query_string():
+    root = _rewrite_root('{ pattern "^/$" target "/index.html" redirect true }')
+    with u.raises(gws.base.web.error.Found) as exc:
+        _request(root, PATH_INFO='/')
+    assert exc.value.location == '/index.html'
+
+
+def test_redirect_is_ignored_for_reversed_rules():
+    root = _rewrite_root('{ pattern "^/path_1$" target "/_/command_1" reversed true redirect true }')
+    with u.raises(gws.base.web.error.NotFound):
+        _request(root, PATH_INFO='/path_1')
+
+
+def test_a_redirect_response_has_the_location_header():
+    root = _rewrite_root('{ pattern "^/$" target "/index.html" redirect true }')
+    res = _app_response(root, '/')
+    assert res.status_code == 302
+    assert res.headers['Location'] == '/index.html'
+
+
 def test_default_rules_map_the_home_and_project_pages():
     root = _root()
 
