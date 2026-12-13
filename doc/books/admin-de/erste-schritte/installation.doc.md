@@ -13,8 +13,9 @@ Ein ausführlicheres Beispiel als im [](/admin-de/erste-schritte/schnellstart). 
 ```yaml title="docker-compose.yml"
 services:
     gws:
-        image: gbdconsult/gws-amd64:8.5
+        image: gbdconsult/gws-amd64:8.6
         container_name: gws
+        user: "1000:1000"
 #       restart: unless-stopped
         ports:
             - "80:80"
@@ -33,6 +34,7 @@ services:
     qgis:
         image: gbdconsult/gbd-qgis-server-amd64:3.44
         container_name: qgis
+        user: "1000:1000"
         volumes:
             - /var/gws/data:/data:ro
             - /var/gws-var:/gws-var
@@ -48,11 +50,27 @@ Ein Tag wie `8.4` zeigt stets auf den aktuellsten `8.4.x`-Stand. Releases sind n
 
 ## Volumes & Mounts
 
-Im Beispiel werden Host-Verzeichnisse in die Container eingebunden. Bei Host-**Mounts** sind die Dateiberechtigungen relevant; ggf. müssen Sie `uid`/`gid` des Container-Users setzen (Default 1000/1000, siehe `GWS_UID`/`GWS_GID`).
+Im Beispiel werden Host-Verzeichnisse in die Container eingebunden. Bei Host-**Mounts** müssen die Verzeichnisse dem Benutzer gehören, unter dem die Container laufen; das beschreibt der folgende Abschnitt.
 
 - **`/data`** – [Konfiguration und Daten](/admin-de/erste-schritte/konfigurationsgrundlagen) (`.qgs`, GeoTIFF …). Weder WebSuite noch QGIS müssen hierhin schreiben; meist genügt `:ro`. Für große Rasterbestände empfiehlt sich ein eigenes Mount (z. B. `/data/raster`).
 - **`/gws-var`** – Cache und Datenaustausch zwischen den Containern. Beide Container müssen hierhin schreiben können.
 - **`tmpfs` `/tmp`** – temporäres Verzeichnis im Arbeitsspeicher.
+
+## Container ohne Root-Rechte
+
+Empfohlen ist, beide Container unter einem festen, unprivilegierten Benutzer zu starten. Setzen Sie dazu bei jedem Dienst `user: "<uid>:<gid>"`, wie im Beispiel oben. Dann läuft kein Prozess in den Containern als root, auch nicht beim Start.
+
+Legen Sie die eingebundenen Verzeichnisse vor dem ersten Start an und übergeben Sie sie diesem Benutzer. `gws-var` muss er schreiben, `data` lesen können:
+
+    mkdir -p /var/gws/data /var/gws-var
+    chown -R 1000:1000 /var/gws-var
+    chmod -R a+rX /var/gws/data
+
+Der Benutzer muss im Image nicht existieren; jede uid/gid ist möglich. Nehmen Sie am besten den Benutzer, dem die Daten auf dem Host ohnehin gehören, dann sind auch die Dateien, die die WebSuite in `gws-var` schreibt, für Sie lesbar. `GWS_UID` und `GWS_GID` werden in diesem Fall nicht ausgewertet.
+
+Ohne `user:` startet der Container als root. Die WebSuite legt dann einen Benutzer mit `GWS_UID`/`GWS_GID` an (Vorgabe `1000`/`1000`), übergibt ihm `/gws-var` und gibt die Root-Rechte ab, bevor die Server starten; der QGIS-Container legt den Benutzer ebenso an und gibt die Root-Rechte ab. Die Server laufen also auch so nicht als root, nur der Start. Bestehende Installationen funktionieren auf diese Weise unverändert weiter.
+
+Die Ports `80` und `443` stehen auch ohne Root-Rechte zur Verfügung: Docker erlaubt sie ab Version 20.10 jedem Prozess im eigenen Netz des Containers. Das gilt nicht mit `network_mode: host` und in Kubernetes ohne die Capability `NET_BIND_SERVICE`. Dort weichen Sie für die WebSuite mit `GWS_FRONT_HTTP_PORT` und `GWS_FRONT_HTTPS_PORT` auf Ports ab 1024 aus. Den Port des QGIS-Containers (Vorgabe `80`) setzen Sie dort mit `HTTP_PORT`, etwa `HTTP_PORT=8081`, und tragen ihn in der Konfiguration der WebSuite als `server.qgis.port` ein.
 
 ## Ports
 
@@ -74,7 +92,7 @@ Umgebungsvariablen überschreiben stets den entsprechenden Eintrag in der Konfig
 | `GWS_LOG_LEVEL` | `server.log.level` | `INFO` | Log-Granularität (`ERROR`, `INFO`, `DEBUG`) |
 | `PGSERVICEFILE` | – | – | Definitionsdatei benannter PostgreSQL-Verbindungen |
 | `(HTTP\|HTTPS\|NO)_PROXY` | – | – | Proxy für ausgehende Anfragen |
-| `GWS_UID` / `GWS_GID` | – | `1000` | UID/GID des Prozess-Users im Container |
+| `GWS_UID` / `GWS_GID` | – | `1000` | UID/GID des Prozess-Users, wenn der Container als root startet |
 | `GWS_FRONT_HTTP_PORT` | `server.web.frontHttpPort` | `80` | HTTP-Port des Webservers im Container |
 | `GWS_FRONT_HTTPS_PORT` | `server.web.frontHttpsPort` | `443` | HTTPS-Port des Webservers im Container |
 | `GWS_EXTRA_CA_BUNDLE` | - | - | PEM-Datei mit zusätzlichen CA-Zertifikaten |

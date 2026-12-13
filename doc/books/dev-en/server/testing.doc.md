@@ -15,7 +15,7 @@ Defaults are in `app/test.ini`. Put local overrides in your own ini file and pas
 base_dir = /path/to/test-base
 
 [service.gws]
-image = gbdconsult/gws-arm64:8.5
+image = gbdconsult/gws-arm64:8.6
 
 [service.qgis]
 image = gbdconsult/gbd-qgis-server-arm64:3.40

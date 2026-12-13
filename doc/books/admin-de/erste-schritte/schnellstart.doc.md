@@ -13,7 +13,7 @@ Erstellen Sie in einem beliebigen Verzeichnis eine Datei `docker-compose.yml`:
 ```yaml title="docker-compose.yml"
 services:
     gws:
-        image: gbdconsult/gws-amd64:8.5
+        image: gbdconsult/gws-amd64:8.6
         container_name: gws
         ports:
             - 3333:80
@@ -45,8 +45,9 @@ Bis hierher läuft die WebSuite mit der eingebauten Demo-Konfiguration. Für ein
 ```yaml title="docker-compose.yml"
 services:
     gws:
-        image: gbdconsult/gws-amd64:8.5
+        image: gbdconsult/gws-amd64:8.6
         container_name: gws
+        user: "1000:1000"
         volumes:
             - ./data:/data
             - ./gws-var:/gws-var
@@ -57,6 +58,7 @@ services:
     qgis:
         image: gbdconsult/gbd-qgis-server-amd64:3.44
         container_name: qgis
+        user: "1000:1000"
         volumes:
             - ./data:/data
             - ./gws-var:/gws-var
@@ -64,7 +66,7 @@ services:
             - /tmp
 ```
 
-Legen Sie die Verzeichnisse `data` und `gws-var` neben der `docker-compose.yml` an und entfernen Sie den zuvor gestarteten Container mit `docker rm gws`. Da `data` noch leer ist, findet die WebSuite zunächst keine Konfiguration – wie Sie diese anlegen, zeigen die folgenden Kapitel.
+Legen Sie die Verzeichnisse `data` und `gws-var` neben der `docker-compose.yml` an und entfernen Sie den zuvor gestarteten Container mit `docker rm gws`. Mit `user:` laufen beide Container ohne Root-Rechte unter Ihrem eigenen Benutzer; ersetzen Sie `1000:1000` durch Ihre uid und gid, die `id -u` und `id -g` ausgeben. Da `data` noch leer ist, findet die WebSuite zunächst keine Konfiguration – wie Sie diese anlegen, zeigen die folgenden Kapitel.
 
 ## Wie geht es weiter?
 

@@ -252,6 +252,8 @@ class Builder(Base):
             __(f'COPY {self.skip_cache_mark}data /data')
         __(f'COPY GWS_REVISION /')
 
+        __('RUN mkdir -p /gws-var && chmod 1777 /gws-var')
+
         __('RUN touch /.dockerenv')
         __('RUN touch /gws-app/.dockerenv')
         __("RUN find / -path '*__pycache__*' -delete")

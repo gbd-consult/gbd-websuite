@@ -2,7 +2,7 @@
 
 ## Docker image ::
 
-The server runs in the image `gbdconsult/gws-amd64` or `gbdconsult/gws-arm64`, tagged with the release, for example `gbdconsult/gws-amd64:8.5`. The image contains the system libraries, a Python environment in `/opt/venv` and a copy of the application in `/gws-app`. Its default command is `gws server start`.
+The server runs in the image `gbdconsult/gws-amd64` or `gbdconsult/gws-arm64`, tagged with the release, for example `gbdconsult/gws-amd64:8.6`. The image contains the system libraries, a Python environment in `/opt/venv` and a copy of the application in `/gws-app`. Its default command is `gws server start`.
 
 For development, mount your working copy of `app` over `/gws-app`. The container then runs your code, and the image provides only the runtime.
 
@@ -24,7 +24,7 @@ A minimal `docker-compose.yml`:
 ```yaml
 services:
     gws:
-        image: gbdconsult/gws-amd64:8.5
+        image: gbdconsult/gws-amd64:8.6
         container_name: gws-container
         ports:
             - "3333:80"
