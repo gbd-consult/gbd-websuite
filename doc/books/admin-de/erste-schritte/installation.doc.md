@@ -58,6 +58,8 @@ Im Beispiel werden Host-Verzeichnisse in die Container eingebunden. Bei Host-**M
 
 Die WebSuite antwortet auf `80/http` und `443/https`. Ist HTTPS über hinterlegte Zertifikate aktiv, wird ein permanenter Redirect von `http` auf `https` gesetzt.
 
+Die Ports im Container ändern Sie mit `GWS_FRONT_HTTP_PORT` und `GWS_FRONT_HTTPS_PORT` (bzw. `server.web.frontHttpPort` und `server.web.frontHttpsPort`), etwa wenn der Container ohne Root-Rechte mit `--network host` läuft und keine Ports unter 1024 öffnen darf. Die Weiterleitung von `http` auf `https` geht immer auf den Standard-Port 443; veröffentlichen Sie HTTPS nach außen auf einem anderen Port, müssen Sie die Weiterleitung selbst lösen.
+
 %info
 Manche Host-Firewalls (z. B. `ufw` unter Ubuntu) greifen bei von Docker weitergeleiteten Ports nicht – siehe [Docker-Dokumentation](https://docs.docker.com/network/packet-filtering-firewalls/).
 %end
@@ -73,6 +75,8 @@ Umgebungsvariablen überschreiben stets den entsprechenden Eintrag in der Konfig
 | `PGSERVICEFILE` | – | – | Definitionsdatei benannter PostgreSQL-Verbindungen |
 | `(HTTP\|HTTPS\|NO)_PROXY` | – | – | Proxy für ausgehende Anfragen |
 | `GWS_UID` / `GWS_GID` | – | `1000` | UID/GID des Prozess-Users im Container |
+| `GWS_FRONT_HTTP_PORT` | `server.web.frontHttpPort` | `80` | HTTP-Port des Webservers im Container |
+| `GWS_FRONT_HTTPS_PORT` | `server.web.frontHttpsPort` | `443` | HTTPS-Port des Webservers im Container |
 | `GWS_EXTRA_CA_BUNDLE` | - | - | PEM-Datei mit zusätzlichen CA-Zertifikaten |
 
 Für den QGIS-Container gelten zusätzlich die [QGIS-Server-Variablen](https://docs.qgis.org/latest/en/docs/server_manual/config.html#environment-variables), u. a. `QGIS_WORKERS` (paralleles Rendern) und `PGSERVICEFILE`.

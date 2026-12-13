@@ -32,6 +32,12 @@ GWS_WEB_WORKERS = os.getenv('GWS_WEB_WORKERS')
 GWS_SPOOL_WORKERS = os.getenv('GWS_SPOOL_WORKERS')
 """Number of spool workers to start."""
 
+GWS_FRONT_HTTP_PORT = os.getenv('GWS_FRONT_HTTP_PORT')
+"""HTTP port of the front server (nginx)."""
+
+GWS_FRONT_HTTPS_PORT = os.getenv('GWS_FRONT_HTTPS_PORT')
+"""HTTPS port of the front server (nginx)."""
+
 GWS_EXTRA_CA_BUNDLE = os.getenv('GWS_EXTRA_CA_BUNDLE')
 """PEM file with CA certificates to trust in addition to the system certificates, read by ``bin/gws``."""
 

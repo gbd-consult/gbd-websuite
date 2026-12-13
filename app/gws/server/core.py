@@ -29,6 +29,10 @@ class WebConfig(gws.Config):
     """Max. request body size in megabytes."""
     timeout: gws.Duration = '60'
     """Max. time to process a request before it is aborted."""
+    frontHttpPort: int = 80
+    """Port the front server (nginx) listens on for HTTP."""
+    frontHttpsPort: int = 443
+    """Port the front server (nginx) listens on for HTTPS."""
 
 
 class MonitorConfig(gws.Config):

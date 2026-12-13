@@ -176,14 +176,14 @@ http {
 
     @if SSL_CRT
         server {
-            listen 80 default_server;
+            listen {root.app.cfg('server.web.frontHttpPort')} default_server;
             return 301 https://$host$request_uri;
 
             {NO_TOKENS}
         }
 
         server {
-            listen 443 ssl default_server;
+            listen {root.app.cfg('server.web.frontHttpsPort')} ssl default_server;
             http2 on;
             server_name gws;
 
@@ -195,7 +195,7 @@ http {
         }
     @else
         server {
-            listen 80 default_server;
+            listen {root.app.cfg('server.web.frontHttpPort')} default_server;
             server_name gws;
 
             {GZIP}

@@ -105,7 +105,7 @@ class Object(gws.ServerManager):
         return gws.u.merge(self.root.specs.read({}, type_name), value)
 
     def configure_environment(self):
-        """Overwrite the log level and the numbers of workers from the environment."""
+        """Overwrite the log level, the numbers of workers and the front server ports from the environment."""
 
         cfg = cast(core.Config, self.config)
         p = gws.env.GWS_LOG_LEVEL
@@ -117,6 +117,12 @@ class Object(gws.ServerManager):
         p = gws.env.GWS_SPOOL_WORKERS
         if p:
             cfg.spool.workers = int(p)
+        p = gws.env.GWS_FRONT_HTTP_PORT
+        if p:
+            cfg.web.frontHttpPort = int(p)
+        p = gws.env.GWS_FRONT_HTTPS_PORT
+        if p:
+            cfg.web.frontHttpsPort = int(p)
 
     def configure_templates(self):
         """Create the templates from the ``templates`` config and add the default templates."""

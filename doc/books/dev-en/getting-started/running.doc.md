@@ -52,6 +52,8 @@ Start it with `docker compose up` and open `http://localhost:3333`. The client a
 | `GWS_LOG_LEVEL` | `INFO` | log level, overrides `server.log.level` |
 | `GWS_WEB_WORKERS` | `4` | number of web workers, overrides `server.web.workers` |
 | `GWS_SPOOL_WORKERS` | `4` | number of background workers, overrides `server.spool.workers` |
+| `GWS_FRONT_HTTP_PORT` | `80` | nginx HTTP port, overrides `server.web.frontHttpPort` |
+| `GWS_FRONT_HTTPS_PORT` | `443` | nginx HTTPS port, overrides `server.web.frontHttpsPort` |
 | `GWS_UID`, `GWS_GID` | `1000` | user and group the server runs as |
 | `GWS_VAR_DIR` | `/gws-var` | persistent data directory |
 | `GWS_TMP_DIR` | `/tmp/gws` | temporary directory |

@@ -62,6 +62,8 @@ Sie setzen die Variablen im `environment`-Block der Container. Wo eine Konfigura
 | `GWS_ALKIS_GID_VERSION` | GeoInfoDok-Version der ALKIS-Quelldaten, `6`{.configref_literal} oder `7`{.configref_literal} | `7`{.configref_literal} |
 | `GWS_CONFIG` | Pfad zur Einstiegsdatei der Konfiguration | `/data/config.cx`{.configref_literal} |
 | `GWS_EXTRA_CA_BUNDLE` | PEM-Datei mit CA-Zertifikaten, denen zusätzlich zu den Systemzertifikaten vertraut wird | – |
+| `GWS_FRONT_HTTP_PORT` | HTTP-Port des Webservers (nginx) im Container | `80`{.configref_literal} |
+| `GWS_FRONT_HTTPS_PORT` | HTTPS-Port des Webservers (nginx) im Container | `443`{.configref_literal} |
 | `GWS_GID` | Gruppen-ID des Server-Nutzers | `1000`{.configref_literal} |
 | `GWS_LOG_LEVEL` | Ausführlichkeit des Logs (`ERROR`{.configref_literal}, `INFO`{.configref_literal}, `DEBUG`{.configref_literal}) | `INFO`{.configref_literal} |
 | `GWS_MANIFEST` | Pfad zur Manifest-Datei für Plugins | – |

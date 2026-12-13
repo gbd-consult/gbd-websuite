@@ -55,7 +55,8 @@ The startup sequence is the following:
 On configure, the manager fills in the defaults of the ``server`` config and
 its subsections, maps the deprecated ``enabled`` keys to ``withWeb``,
 ``withSpool`` and ``withMonitor``, and applies overrides from the environment
-variables ``GWS_LOG_LEVEL``, ``GWS_WEB_WORKERS`` and ``GWS_SPOOL_WORKERS``.
+variables ``GWS_LOG_LEVEL``, ``GWS_WEB_WORKERS``, ``GWS_SPOOL_WORKERS``,
+``GWS_FRONT_HTTP_PORT`` and ``GWS_FRONT_HTTPS_PORT``.
 
 Besides the start, ``control`` supports these workflows:
 
