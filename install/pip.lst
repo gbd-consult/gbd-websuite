@@ -1,15 +1,15 @@
 # gws core
 
 numpy==2.5.*
-Babel==2.18.*
-GeoAlchemy2==0.20.*
+Babel==2.19.*
+GeoAlchemy2==0.21.*
 jq==1.13.*
 pendulum==3.3.*
 Pillow==13.0.*
 psutil==7.2.*
 psycopg[binary]==3.3.*
 pycountry==26.2.*
-pypdf==6.21.*
+pypdf==7.4.*
 pyproj==3.8.*
 python-ldap==3.4.*
 PyYAML==6.0.*
@@ -17,9 +17,9 @@ qrcode==8.2.*
 requests==2.34.*
 shapely==2.2.*
 SQLAlchemy==2.1.*
-watchdog==6.0.*
+watchdog==7.1.*
 Werkzeug==3.1.*
-lxml==6.1.*
+lxml==6.2.*
 
 uWSGI==2.0.*
 
@@ -28,19 +28,19 @@ gdal==3.12.2
 
 # testing
 
-pytest==9.1.*
+pytest==9.2.*
 pytest-clarity==1.0.*
-coverage==7.17.*
+coverage==7.18.*
 
 # documentation
 
 Sphinx==9.2.*
-sphinx-autoapi==3.8.*
+sphinx-autoapi==3.9.*
 Pygments==2.21.*
 
 # lib/vendor/dog uses the 2.x plugin API
 mistune==2.1.*
 
-pyodbc==5.3.*
+pyodbc==5.5.*
 Authlib==1.9.*
 matplotlib==3.11.*
