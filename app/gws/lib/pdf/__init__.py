@@ -52,11 +52,11 @@ def overlay(a_path: str, b_path: str, out_path: str) -> str:
             other = rb.pages[n]
         except IndexError:
             pass
+        page = w.add_page(page)
         if other:
-            # https://github.com/py-pdf/pypdf/issues/2139
+            # https://github.com/py-pdf/pypdf/issues /2139
             page.transfer_rotation_to_content()
             page.merge_page(other)
-        w.add_page(page)
 
     with open(out_path, 'wb') as out_fp:
         w.write(out_fp)
