@@ -1,5 +1,3 @@
-import time
-
 import gws
 import gws.lib.sa as sa
 import gws.test.util as u
@@ -48,7 +46,7 @@ def test_has_table(db):
     assert db.has_table('s1.nonexistent') is False
 
 
-def _provider_with_cache_life_time(life_time):
+def _default_provider(options=''):
     cfg = f"""
         database.providers+ {{
             uid "PROVIDER_1"
@@ -58,31 +56,72 @@ def _provider_with_cache_life_time(life_time):
             username {u.option('service.postgres.user')!r}
             password {u.option('service.postgres.password')!r}
             database {u.option('service.postgres.database')!r}
-            schemaCacheLifeTime {life_time}
+            {options}
         }}
     """
     root = u.gws_root(cfg)
     return root.get('PROVIDER_1')
 
 
-def test_schema_cache_without_life_time_is_kept():
+def test_schema_cache_is_kept_until_reconfigure():
     u.pg.create_schema('s3')
-    db = _provider_with_cache_life_time(0)
+    db = _default_provider()
 
     assert db.has_table('s3.table_1') is False
     u.pg.create('s3.table_1', {'id': 'int primary key'})
     assert db.has_table('s3.table_1') is False
 
+    db = _default_provider()
+    assert db.has_table('s3.table_1') is True
 
-def test_schema_cache_expires_after_life_time():
+
+def test_schema_cache_is_shared_via_disk():
     u.pg.create_schema('s4')
-    db = _provider_with_cache_life_time(1)
+    db = _default_provider()
 
     assert db.has_table('s4.table_1') is False
     u.pg.create('s4.table_1', {'id': 'int primary key'})
+
+    db.activate()
     assert db.has_table('s4.table_1') is False
-    time.sleep(2.1)
-    assert db.has_table('s4.table_1') is True
+
+
+def test_schema_cache_refresh():
+    u.pg.create_schema('s5')
+    db = _default_provider()
+
+    assert db.has_table('s5.table_1') is False
+    u.pg.create('s5.table_1', {'id': 'int primary key'})
+    db.inspect_schema('s5', gws.DatabaseInspectOptions(refresh=True))
+    assert db.has_table('s5.table_1') is True
+
+    db.activate()
+    assert db.has_table('s5.table_1') is True
+
+
+def test_schema_cache_is_separate_for_each_database():
+    u.pg.create_schema('s6')
+    u.pg.create('s6.table_1', {'id': 'int primary key'})
+
+    db_1 = _default_provider()
+    with db_1.autocommit_connection() as conn:
+        conn.execute('DROP DATABASE IF EXISTS database_2')
+        conn.execute('CREATE DATABASE database_2')
+
+    cfg = gws.Config(vars(db_1.config))
+    cfg.uid = 'PROVIDER_2'
+    cfg.database = 'database_2'
+    db_2 = db_1.root.app.databaseMgr.create_provider(cfg, type='postgres')
+    with db_2.begin() as conn:
+        conn.execute('CREATE SCHEMA s6')
+
+    assert db_1.has_table('s6.table_1') is True
+    assert db_2.has_table('s6.table_1') is False
+
+
+def test_schema_cache_life_time_is_ignored():
+    db = _default_provider('schemaCacheLifeTime 1')
+    assert any('schemaCacheLifeTime' in str(w) for w in db.root.configWarnings)
 
 
 def test_has_schema(db):

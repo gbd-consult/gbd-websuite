@@ -6,11 +6,10 @@ Eine Datenquelle ist kein eigenes Konfigurationsobjekt. Sie wird immer dort ange
 
 Nicht jede Quelle deckt alle Rollen ab. Reine Rasterquellen wie MBTiles oder ein Kacheldienst liefern nur Bilder und kennen deshalb weder Modell noch Finder; Geokodierdienste wie Nominatim liefern umgekehrt nur Features und keine Kartenbilder. Ohne Datenquelle kommen zwei Typen aus: Der Layer-Typ `group` bündelt andere Layer zu einem Baumknoten, und der Modell-Typ `default` verwaltet Features aus den in der Konfiguration angegebenen Feldern.
 
-Das Kapitel geht die unterstützten Quellen der Reihe nach durch: Dateien auf dem Server, Datenbanken, QGIS-Projekte, Dienste im Netz, Such- und Geokodierdienste sowie vorbereitete Fachdatenbestände.
+Das Kapitel geht die unterstützten Quellen der Reihe nach durch: Dateien auf dem Server, Datenbanken, Dienste im Netz, Such- und Geokodierdienste sowie vorbereitete Fachdatenbestände. [QGIS-Projekte](/admin-de/themen/qgis), die selbst mehrere Quellen bündeln, haben ein eigenes Kapitel.
 
 ## :/admin-de/themen/datenquellen/dateien
 ## :/admin-de/themen/datenquellen/datenbanken
-## :/admin-de/themen/datenquellen/qgis
 ## :/admin-de/themen/datenquellen/netzdienste
 ## :/admin-de/themen/datenquellen/suchdienste
 ## :/admin-de/themen/datenquellen/fachdaten

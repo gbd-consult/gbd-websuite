@@ -13,7 +13,7 @@ Ins Zielverzeichnis schreibt die WebSuite je editierbarem Layer ein GeoPackage s
 - `<QField-Projekt>.qgs.source.qgs` – das unveränderte Ausgangsprojekt. Ein Vergleich mit der umgeschriebenen Fassung zeigt, welche Layer entfernt und welche Datenquellen ersetzt wurden.
 - `path_map.json` – die Zuordnung der Dateinamen im Paket zu den tatsächlichen Pfaden auf dem Server.
 
-Die gerenderte Hintergrundkarte liegt nicht im Zielverzeichnis, sondern im Kartencache des Projekts; ebenso werden die Anhang- und Datenverzeichnisse nicht kopiert. `path_map.json` verweist auf ihren Ort auf dem Server.
+Die gerenderte Hintergrundkarte liegt nicht im Zielverzeichnis, sondern im [Cache](/admin-de/themen/fachmodule/qfieldcloud/cache) des Projekts; ebenso werden die Anhang- und Datenverzeichnisse nicht kopiert. `path_map.json` verweist auf ihren Ort auf dem Server.
 
 ## Berechtigungen
 

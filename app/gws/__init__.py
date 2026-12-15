@@ -6069,8 +6069,6 @@ class DatabaseInspectOptions(Data):
 
     refresh: bool = False
     """Whether to force inspection even if cached information is available."""
-    cacheLifeTime: int = 0
-    """Schema cache lifetime in seconds."""
 
 
 class DatabaseProvider(Node):
@@ -6296,9 +6294,8 @@ class DatabaseProvider(Node):
         """Reflect the tables of a schema and keep the result.
 
         A schema that has already been reflected is not reflected again, unless
-        ``options.refresh`` is set. The reflected metadata is cached for the
-        configured schema cache lifetime. If ``options`` are given, their
-        ``cacheLifeTime`` is used instead; 0 means no caching.
+        ``options.refresh`` is set. The reflected metadata is cached on disk
+        until the next configuration.
 
         Args:
             schema: Schema name.

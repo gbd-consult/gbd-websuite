@@ -14,10 +14,10 @@ Jeder Eintrag unter `projects` beschreibt ein QField-Projekt:
 | `title` | Name, den die App in der Projektliste anzeigt. Ohne Angabe wird die `uid` verwendet. |
 | `provider` | Das QGIS-Projekt, das abgeglichen wird. |
 | `models` | Datenmodelle für die editierbaren Tabellen. Optional. |
-| `mapCacheLifeTime` | Gültigkeitsdauer des Kartencaches, Vorgabe `0` (kein Cache). |
+| `mapCacheLifeTime` | Wie lange die gerenderte Hintergrundkarte wiederverwendet wird, Vorgabe `0` (kein [Cache](/admin-de/themen/fachmodule/qfieldcloud/cache)). |
 | `access` | Zugriffsregeln – wer dieses Projekt in der App sieht und abgleichen darf. |
 
-Das QGIS-Projekt geben Sie im `provider` an, entweder als Datei über `path` oder aus einer Datenbank über `dbUid`, `schema` und `projectName` – dieselben Angaben wie beim Layer-Typ [`qgis`](/admin-de/konfiguration/layer/qgis). Für Anhänge und mitgelieferte Verzeichnisse ist die Dateivariante nötig, weil sich relative Pfade nur gegen eine Projektdatei auflösen lassen.
+Das QGIS-Projekt geben Sie im `provider` an, entweder als Datei über `path` oder aus einer Datenbank über `dbUid`, `schema` und `projectName` – dieselben Angaben wie überall, wo Sie [ein QGIS-Projekt anbinden](/admin-de/themen/qgis/projekt). Für Anhänge und mitgelieferte Verzeichnisse ist die Dateivariante nötig, weil sich relative Pfade nur gegen eine Projektdatei auflösen lassen.
 
 ## Datenmodelle
 
@@ -74,10 +74,6 @@ web.site {
 
 In der App wählen die Nutzer *QFieldCloud-Projekte*, tragen als Server die daraus entstehende Adresse ein – hier `https://example.com/qfc` – und melden sich mit ihren WebSuite-Zugangsdaten an. Anschließend laden sie das Projekt aus der Liste herunter und übertragen ihre Änderungen später über *Synchronisieren* zurück. Die Anmeldung müssen Sie nicht konfigurieren: Die Aktion bringt eine eigene Authentifizierungsmethode mit und registriert sie selbst. Vorhanden sein müssen nur ein [](/admin-de/konfiguration/authProvider), gegen den die Zugangsdaten geprüft werden, und eine [](/admin-de/konfiguration/authSessionManager), deren Lebensdauer bestimmt, wie lange eine Anmeldung der App gültig bleibt.
 
-## Kartencache
-
-Die Hintergrundkarte eines Projekts rendert der QGIS-Server als einzelnes Rasterbild, und die WebSuite legt sie unter `<GWS_VAR_DIR>/qfieldcloud/projects/<uid>/cache` ab – `<uid>` ist dabei die Kennung des QField-Projekts; die fertigen Pakete liegen als `package_*` daneben. `mapCacheLifeTime` bestimmt, wie lange die Karte als gültig gilt – voreingestellt ist `0`, also kein Cache. Da das Rendern der Karte der aufwendigste Teil der Paketerstellung ist, lohnt hier ein Wert wie `7d`.
-
 ## Kleinstmögliche Konfiguration ::
 
 Mehr als das QGIS-Projekt ist nicht nötig; Modelle und Berechtigungen ergänzen Sie später:
@@ -115,7 +111,7 @@ actions+ {
 }
 ```
 
-Unter `projects` binden Sie je Eintrag ein QGIS-Projekt (`provider.path`) an, das mit QField abgeglichen wird. `models` beschreibt die editierbaren Tabellen des Projekts; `isEditable` und `permissions.edit` steuern, wer sie bearbeiten darf. `mapCacheLifeTime` legt fest, wie lange der Kartencache des Projekts gültig bleibt.
+Unter `projects` binden Sie je Eintrag ein QGIS-Projekt (`provider.path`) an, das mit QField abgeglichen wird. `models` beschreibt die editierbaren Tabellen des Projekts; `isEditable` und `permissions.edit` steuern, wer sie bearbeiten darf. `mapCacheLifeTime` legt fest, wie lange die Hintergrundkarte wiederverwendet wird.
 
 %ref "gws.plugin.qfieldcloud.action.Config"
 %demo "qfield_demo"

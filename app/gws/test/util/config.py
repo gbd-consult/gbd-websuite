@@ -19,7 +19,6 @@ def _config_defaults():
             username {options.option('service.postgres.user')!r}
             password {options.option('service.postgres.password')!r}
             database {options.option('service.postgres.database')!r}
-            schemaCacheLifeTime 0
         }}
     """
 

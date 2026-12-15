@@ -84,7 +84,7 @@ def db_provider_config() -> str:
     """
 
     name = u.option('service.postgres.name')
-    return f'database.providers+ {{ uid "{DB_UID}" type "postgres" serviceName "{name}" schemaCacheLifeTime 0 }}'
+    return f'database.providers+ {{ uid "{DB_UID}" type "postgres" serviceName "{name}" }}'
 
 
 def remove_deltas(root: gws.Root, action_uid: str = 'ACTION_1'):

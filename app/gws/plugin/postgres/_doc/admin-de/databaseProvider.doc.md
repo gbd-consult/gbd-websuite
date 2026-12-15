@@ -27,18 +27,15 @@ database.providers+ {
     database "gws"
     username "gws"
     password "secret"
-    schemaCacheLifeTime "3600"
 }
 ```
 
 Alternativ geben Sie die Verbindung direkt über `host`, `port`, `database`, `username` und `password` an. 
 
-Um auf Tabellen zuzugreifen, liest die WebSuite deren Struktur (Spalten, Typen, Schlüssel) aus der Datenbank ein, jeweils für ein ganzes Schema auf einmal. Bei großen Datenbanken mit vielen Tabellen kann das spürbar dauern, daher werden die eingelesenen Schemata zwischengespeichert. `schemaCacheLifeTime` legt fest, wie lange:
+## Änderungen an Tabellen ::
 
-- ohne Angabe gilt `3600`: die Schemata werden eine Stunde zwischengespeichert und danach neu eingelesen,
-- bei einem anderen Wert werden die Schemata nach entsprechend vielen Sekunden neu eingelesen. Für Datenbanken, in denen häufig Tabellen angelegt oder geändert werden, wählen Sie einen kleinen Wert, etwa `60`,
-- bei `0` wird jedes Schema nur einmal eingelesen und bis zum Neustart der WebSuite behalten. Neue oder geänderte Tabellen werden erst nach einem Neustart erkannt.
+Um auf Tabellen zuzugreifen, liest die WebSuite deren Struktur (Spalten, Typen, Schlüssel) aus der Datenbank ein, jeweils für ein ganzes Schema auf einmal. Da das bei großen Datenbanken spürbar dauern kann, behält sie die eingelesene Struktur, bis sie neu konfiguriert wird.
 
-Da der Zwischenspeicher auch zwischen den Prozessen der WebSuite geteilt wird, kann eine Änderung bis zur doppelten Zeit von `schemaCacheLifeTime` unbemerkt bleiben.
+Wenn Sie Tabellen anlegen oder ändern, starten Sie die WebSuite neu oder führen Sie `gws server reconfigure` aus. Änderungen an den Daten selbst sind davon nicht betroffen, sie sind sofort sichtbar.
 
 %ref "gws.plugin.postgres.provider.Config"

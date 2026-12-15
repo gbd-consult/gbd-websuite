@@ -68,8 +68,10 @@ The engine is created on activation and is not pickled. Connection pooling is
 off unless ``withPool`` is set; the ``pool`` options ``disabled``,
 ``pre_ping``, ``size``, ``recycle`` and ``timeout`` are passed to the engine.
 
-Table structures are reflected per schema and cached for
-``schemaCacheLifeTime`` seconds. ``describe`` and ``describe_column`` turn
+Table structures are reflected per schema and cached on disk, keyed by the
+connection URL and the schema, so that all processes share them. The cache is
+cleared on each configuration and does not expire, therefore table changes
+become visible after a reconfiguration. ``describe`` and ``describe_column`` turn
 the reflected structure into ``gws.DataSetDescription`` and
 ``gws.ColumnDescription`` objects, which models use to derive their fields.
 

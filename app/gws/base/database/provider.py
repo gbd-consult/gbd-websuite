@@ -1,10 +1,12 @@
 """Base database provider."""
 
 import contextlib
+import sys
 import threading
 from typing import Optional, cast
 
 import gws
+import gws.lib.osx
 import gws.lib.sa as sa
 
 from . import connection
@@ -13,12 +15,21 @@ from . import connection
 class Config(gws.Config):
     """Database provider"""
 
-    schemaCacheLifeTime: gws.Duration = '3600'
-    """How long table structures read from the database are cached."""
+    schemaCacheLifeTime: Optional[gws.Duration]
+    """Ignored. (deprecated in 8.6)"""
     withPool: Optional[bool] = False
     """Keep and reuse database connections in a pool."""
     pool: Optional[dict]
     """Connection pool options."""
+
+
+_SCHEMA_CACHE_PREFIX = 'database_schema_'
+
+
+def clear_schema_cache():
+    """Remove the cached table structures of all databases."""
+    for path in gws.lib.osx.find_files(gws.c.OBJECT_CACHE_DIR, pattern=f'/{_SCHEMA_CACHE_PREFIX}[^/]+$', deep=False):
+        gws.lib.osx.unlink(path)
 
 
 _thread_local = threading.local()
@@ -45,10 +56,8 @@ class Object(gws.DatabaseProvider):
 
     saEngine: sa.Engine
     """SQLAlchemy engine."""
-    saMetaMap: dict[str, tuple[int, sa.MetaData]]
-    """Reflection time and reflected metadata, keyed by schema name."""
-    schemaCacheLifeTime: int
-    """Schema cache life time in seconds."""
+    saMetaMap: dict[str, sa.MetaData]
+    """Reflected metadata, keyed by schema name."""
 
     def __getstate__(self):
         """Return the state for pickling, without the engine and the metadata."""
@@ -58,7 +67,8 @@ class Object(gws.DatabaseProvider):
         # init a dummy engine just to check things
         self.saEngine = self.create_engine(poolclass=sa.NullPool)
         self.saMetaMap = {}
-        self.schemaCacheLifeTime = self.cfg('schemaCacheLifeTime', 3600)
+        if self.cfg('schemaCacheLifeTime') is not None:
+            self.root.config_warning('"schemaCacheLifeTime" is deprecated and ignored')
 
     def activate(self):
         self.saEngine = self.create_engine()
@@ -107,17 +117,13 @@ class Object(gws.DatabaseProvider):
         return kwargs
 
     def inspect_schema(self, schema, options=None):
-        life_time = self.schemaCacheLifeTime
-        if options and options.cacheLifeTime is not None:
-            life_time = options.cacheLifeTime
+        refresh = options and options.refresh
+        if schema in self.saMetaMap and not refresh:
+            return
 
-        if options and options.refresh:
-            self.saMetaMap.pop(schema, None)
-
-        if schema in self.saMetaMap:
-            ts, _ = self.saMetaMap[schema]
-            if not life_time or gws.u.stime() - ts < life_time:
-                return
+        cache_name = f'{_SCHEMA_CACHE_PREFIX}{gws.u.sha256([self.url(), schema])}'
+        if refresh:
+            gws.lib.osx.unlink(f'{gws.c.OBJECT_CACHE_DIR}/{cache_name}')
 
         def _load():
             md = sa.MetaData(schema=schema)
@@ -132,11 +138,7 @@ class Object(gws.DatabaseProvider):
             gws.debug.time_end()
             return md
 
-        if not life_time:
-            md = _load()
-        else:
-            md = gws.u.get_cached_object(f'database_metadata_schema_{schema}', life_time, _load)
-        self.saMetaMap[schema] = (gws.u.stime(), md)
+        self.saMetaMap[schema] = gws.u.get_cached_object(cache_name, sys.maxsize, _load)
 
     @contextlib.contextmanager
     def begin(self, nested=False):
@@ -212,8 +214,7 @@ class Object(gws.DatabaseProvider):
         table_key = schema + '.' + name
         if schema not in self.saMetaMap:
             raise sa.Error(f'schema {schema!r} not found')
-        _, md = self.saMetaMap[schema]
-        return md.tables.get(table_key)
+        return self.saMetaMap[schema].tables.get(table_key)
 
     def column(self, table, column_name):
         tab = self.table(table)

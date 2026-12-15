@@ -5,6 +5,8 @@ from typing import cast
 import gws
 import gws.lib.crs
 
+from . import provider
+
 
 class Config(gws.Config):
     """Database connections used by layers, models and other objects."""
@@ -17,6 +19,7 @@ class Object(gws.DatabaseManager):
     """Database manager."""
 
     def configure(self):
+        provider.clear_schema_cache()
         self.providers = []
 
         for cfg in self.cfg('providers', default=[]):

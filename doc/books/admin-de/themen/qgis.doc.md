@@ -14,6 +14,6 @@ Zwischen Projekten der WebSuite und QGIS-Projekten besteht dabei keine feste Zuo
 
 Die Verbindung zum QGIS-Server und die gemeinsam genutzten Verzeichnisse gehören zur [Host-Konfiguration](/admin-de/themen/betrieb/host).
 
-%see
-Siehe auch: [Layer/qgis](/admin-de/konfiguration/layer/qgis), [Layer/qgisflat](/admin-de/konfiguration/layer/qgisflat).
-%end
+Das Kapitel beschreibt, wie Sie ein QGIS-Projekt anbinden: wo es liegen kann, wie Änderungen erkannt werden, wann die WebSuite den QGIS-Server umgeht und was sie zwischenspeichert.
+
+## :/admin-de/themen/qgis/projekt
