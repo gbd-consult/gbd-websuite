@@ -104,7 +104,8 @@ def caps(ta):
         else:
             yield tag('VendorSpecificCapabilities/INSPIRE_VS:ExtendedCapabilities', tpl.inspire_extended_capabilities(ta))
 
-    yield layer(ta, ta.layerCapsList[0])
+    if ta.layerCapsList:
+        yield layer(ta, ta.layerCapsList[0])
 
 
 def request_caps(ta):

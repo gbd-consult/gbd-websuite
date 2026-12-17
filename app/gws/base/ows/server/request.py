@@ -200,7 +200,7 @@ class Object:
         """Create the layer caps for the service root layer or the project root layer.
 
         Only layers the user can read and which are enabled for this service are
-        included. Empty groups are skipped. Groups are listed before their children.
+        included. Empty groups are skipped, except the root. Groups are listed before their children.
 
         Returns:
             A flat list of layer caps.
@@ -234,8 +234,8 @@ class Object:
             n = len(lcs)
             for sub_layer in layer.layers:
                 self._enum_layer_caps(sub_layer, lcs, stack + [lc])
-            if not lc.children:
-                # no empty groups
+            if not lc.children and stack:
+                # no empty groups, except the root
                 return
             if is_compat:
                 lc.hasLegend = any(c.hasLegend for c in lc.children)

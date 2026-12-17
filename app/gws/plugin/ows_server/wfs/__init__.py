@@ -75,6 +75,7 @@ import gws.lib.bounds
 import gws.lib.crs
 import gws.base.metadata
 import gws.lib.mime
+import gws.lib.xmlx
 
 
 STORED_QUERY_GET_FEATURE_BY_ID = 'urn:ogc:def:query:OGC-WFS::GetFeatureById'
@@ -131,6 +132,7 @@ _DEFAULT_TEMPLATES = [
 
 _DEFAULT_METADATA = gws.Metadata(
     name='WFS',
+    inspireDegreeOfConformity='notEvaluated',
     inspireMandatoryKeyword='infoFeatureAccessService',
     inspireResourceType='service',
     inspireSpatialDataServiceType='download',
@@ -279,7 +281,7 @@ class Object(server.service.Object):
             sr: Service request.
 
         Returns:
-            The XML schema of the requested feature types.
+            The XML schema of the requested feature types, an empty schema if the service has no layers.
         """
         tpl = self.get_template(sr)
         if tpl:
@@ -288,6 +290,9 @@ class Object(server.service.Object):
         # if no template is defined, we return the XML schema for the requested layers
 
         lcs = self.requested_layer_caps(sr)
+        if not lcs:
+            return self.xml_response(gws.lib.xmlx.tag('XSD:schema'), gws.XmlOptions(withNamespaceDeclarations=True, withXmlDeclaration=True))
+
         el, opts = server.layer_caps.xml_schema(lcs, sr.req.user)
 
         opts.withNamespaceDeclarations = True

@@ -24,7 +24,8 @@ def doc(ta: server.TemplateArgs):
     yield tpl.ows_service_identification(ta)
     yield tpl.ows_service_provider(ta)
     yield tag('OWS_11:OperationsMetadata', operations(ta))
-    yield tag('WFS:FeatureTypeList', feature_type_list(ta))
+    if ta.layerCapsList:
+        yield tag('WFS:FeatureTypeList', feature_type_list(ta))
     yield tag('FES:Filter_Capabilities', filters(ta))
 
 

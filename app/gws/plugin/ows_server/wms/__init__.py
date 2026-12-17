@@ -195,8 +195,6 @@ class Object(server.service.Object):
         self.set_size_and_resolution(sr)
 
         lcs = self.requested_layer_caps(sr, 'LAYER,LAYERS', bottom_first=True)
-        if not lcs:
-            raise server.error.LayerNotDefined()
 
         mime = sr.requested_format('FORMAT')
 
@@ -260,11 +258,11 @@ class Object(server.service.Object):
 
         # @TODO top-first or bottom-first?
         lcs = self.requested_layer_caps(sr, 'QUERY_LAYERS', bottom_first=False)
-        lcs = [lc for lc in lcs if lc.isSearchable]
-        if not lcs:
+        searchable_lcs = [lc for lc in lcs if lc.isSearchable]
+        if lcs and not searchable_lcs:
             raise server.error.LayerNotQueryable()
 
-        fc = self.get_features(sr, lcs)
+        fc = self.get_features(sr, searchable_lcs)
 
         return self.template_response(
             sr,
@@ -286,7 +284,7 @@ class Object(server.service.Object):
                 Otherwise, the layers are returned top-first.
 
         Returns:
-            The layer caps.
+            The layer caps, empty if only an empty root group is requested.
 
         Raises:
             ``server.error.LayerNotDefined``: If a layer name is unknown or no layers are requested.
@@ -309,14 +307,16 @@ class Object(server.service.Object):
                         lcs.append(lc)
                     return True
 
-        for name in sr.list_param(param_name):
+        names = sr.list_param(param_name)
+        if not names:
+            raise server.error.LayerNotDefined()
+
+        for name in names:
             if not add(name):
                 raise server.error.LayerNotDefined(name)
 
         if self.layerLimit and len(lcs) > self.layerLimit:
             raise server.error.InvalidParameterValue('LAYER')
-        if not lcs:
-            raise server.error.LayerNotDefined()
 
         return gws.u.uniq(reversed(lcs) if bottom_first else lcs)
 
