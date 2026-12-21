@@ -40,14 +40,14 @@ Example::
 from typing import Optional
 
 import gws
-import gws.config.util
+import gws.base.metadata
 import gws.base.ows.server as server
+import gws.config.util
+import gws.gis.render
+import gws.gis.zoom
 import gws.lib.crs
 import gws.lib.grid
 import gws.lib.mime
-import gws.gis.render
-import gws.gis.zoom
-
 
 MAX_LEVEL = 20
 """Finest advertised tile matrix level."""
@@ -136,6 +136,10 @@ class Object(server.service.Object):
 
     def configure_templates(self):
         return gws.config.util.configure_templates_for(self, extra=_DEFAULT_TEMPLATES)
+
+    def configure_metadata(self):
+        super().configure_metadata()
+        self.metadata = gws.base.metadata.from_args(_DEFAULT_METADATA, self.metadata)
 
     def configure_operations(self):
         self.supportedOperations = [

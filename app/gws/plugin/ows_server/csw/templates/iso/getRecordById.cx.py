@@ -11,7 +11,6 @@ def main(ta: server.TemplateArgs):
         ta,
         tag(
             'CSW:GetRecordByIdResponse',
-            {'version': ta.version},
             [rec.record(ta, md) for md in ta.metadataCollection.members]
         ),
     )
