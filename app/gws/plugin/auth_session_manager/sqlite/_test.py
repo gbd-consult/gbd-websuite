@@ -104,9 +104,10 @@ def test_delete_session():
     assert s2 is None
 
 
-def test_session_expiration():
+def test_session_expiration(monkeypatch):
     osx.unlink(DB_PATH)
     am, sm, usr = _prepare()
+    monkeypatch.setattr(sm, '_TOUCH_INTERVAL', 0)
 
     dead = sm.create(am.methods[0], usr)
     live = sm.create(am.methods[0], usr)

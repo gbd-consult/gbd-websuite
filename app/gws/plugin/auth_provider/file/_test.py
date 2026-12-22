@@ -44,6 +44,22 @@ def _auth(root, username, password):
     return _provider(root).authenticate(root.app.authMgr.methods[0], gws.Data(username=username, password=password))
 
 
+def _min_time(fn, n=5):
+    best = None
+    for _ in range(n):
+        t = time.time()
+        fn()
+        d = time.time() - t
+        if best is None or d < best:
+            best = d
+    return best
+
+
+def _auth_wrong_password(root):
+    with u.raises(gws.AuthenticationError):
+        _auth(root, 'me', 'WRONG')
+
+
 ##
 
 
@@ -70,26 +86,16 @@ def test_authenticate_missing_credentials(root: gws.Root):
 def test_authenticate_hashes_once_regardless_of_user_count(root: gws.Root):
     # the cost of a login attempt must not scale with the number of records,
     # otherwise a single unauthenticated request burns O(n) * pbkdf2
-    t = time.time()
-    gws.lib.password.check('foo', gws.lib.password.encode('foo'))
-    one_check = time.time() - t
-
-    t = time.time()
-    _auth(root, 'NOBODY', 'foo')
-    unknown_user = time.time() - t
+    encoded = gws.lib.password.encode('foo')
+    one_check = _min_time(lambda: gws.lib.password.check('foo', encoded))
+    unknown_user = _min_time(lambda: _auth(root, 'NOBODY', 'foo'))
 
     assert unknown_user < one_check * 5
 
 
 def test_authenticate_unknown_user_costs_the_same_as_a_known_one(root: gws.Root):
-    t = time.time()
-    _auth(root, 'NOBODY', 'foo')
-    unknown_user = time.time() - t
-
-    t = time.time()
-    with u.raises(gws.AuthenticationError):
-        _auth(root, 'me', 'WRONG')
-    known_user = time.time() - t
+    unknown_user = _min_time(lambda: _auth(root, 'NOBODY', 'foo'))
+    known_user = _min_time(lambda: _auth_wrong_password(root))
 
     ratio = max(unknown_user, known_user) / max(min(unknown_user, known_user), 0.000001)
     assert ratio < 5

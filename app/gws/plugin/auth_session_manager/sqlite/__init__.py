@@ -31,10 +31,6 @@ import gws.lib.jsonx
 import gws.lib.sqlitex
 
 
-_CLEANUP_INTERVAL = 600
-_TOUCH_INTERVAL = 60
-
-
 @gws.ext.config.authSessionManager('sqlite')
 class Config(gws.base.auth.session_manager.Config):
     """Session storage in an SQLite database."""
@@ -50,6 +46,9 @@ class Object(gws.base.auth.session_manager.Object):
     dbPath: str
     """Path to the SQLite database file."""
     table = 'sessions'
+
+    _CLEANUP_INTERVAL = 600
+    _TOUCH_INTERVAL = 60
 
     def configure(self):
         ver = self.root.specs.version.rpartition('.')[0]
@@ -68,7 +67,7 @@ class Object(gws.base.auth.session_manager.Object):
         self._cleanupTime = gws.u.stime()
 
     def create(self, method, user, data=None):
-        if gws.u.stime() > self._cleanupTime + _CLEANUP_INTERVAL:
+        if gws.u.stime() > self._cleanupTime + self._CLEANUP_INTERVAL:
             self.cleanup()
 
         am = self.root.app.authMgr
@@ -126,7 +125,7 @@ class Object(gws.base.auth.session_manager.Object):
             return self.save(sess)
 
         # throttle updates to avoid excessive writes on high-traffic sessions
-        if gws.u.stime() - dtx.to_timestamp(sess.updated) < _TOUCH_INTERVAL:
+        if gws.u.stime() - dtx.to_timestamp(sess.updated) < self._TOUCH_INTERVAL:
             return
 
         self._db().execute(
