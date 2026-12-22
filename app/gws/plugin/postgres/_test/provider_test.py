@@ -282,6 +282,12 @@ def test_describe_column_geometry(root: gws.Root):
     assert col.geometrySrid == 25832
 
 
+def test_describe_column_not_geometry(root: gws.Root):
+    db = u.pg.provider(root)
+    col = db.describe_column('test_no_geom', 'name')
+    assert col.geometryType is None
+
+
 def test_describe_column_geometry_polygon(root: gws.Root):
     db = u.pg.provider(root)
     col = db.describe_column('test_geom_poly', 'geom')
@@ -299,6 +305,7 @@ def test_describe_no_geometry(root: gws.Root):
     db = u.pg.provider(root)
     desc = db.describe('test_no_geom')
     assert desc.geometryName == ''
+    assert desc.geometryType is None
     assert len(desc.columns) == 2
     assert 'id' in desc.columnMap
     assert 'name' in desc.columnMap

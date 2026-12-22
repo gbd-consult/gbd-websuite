@@ -92,7 +92,7 @@ class ColumnDescription(Data):
     """Column comment or description provided in the database metadata."""
     geometrySrid: int
     """The Spatial Reference Identifier (SRID) for geometry columns."""
-    geometryType: GeometryType
+    geometryType: Optional[GeometryType]
     """The type of geometry stored in the column (e.g., Point, Polygon)."""
     isAutoincrement: bool
     """Indicates if the column is auto-incremented."""
@@ -129,7 +129,7 @@ class DataSetDescription(Data):
     """The name of the geometry column, if any."""
     geometrySrid: int
     """The Spatial Reference Identifier (SRID) for the geometry."""
-    geometryType: GeometryType
+    geometryType: Optional[GeometryType]
     """The type of geometry stored in the dataset."""
     name: str
     """The name of the dataset or table."""

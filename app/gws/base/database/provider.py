@@ -304,7 +304,7 @@ class Object(gws.DatabaseProvider):
             fullName=self.join_table_name(schema or '', name),
             geometryName='',
             geometrySrid=0,
-            geometryType='',
+            geometryType=None,
             name=name,
             schema=schema,
         )
@@ -331,7 +331,7 @@ class Object(gws.DatabaseProvider):
             columnIndex=0,
             comment=str(sa_col.comment or ''),
             geometrySrid=0,
-            geometryType='',
+            geometryType=None,
             isAutoincrement=bool(sa_col.autoincrement),
             isNullable=bool(sa_col.nullable),
             isPrimaryKey=bool(sa_col.primary_key),

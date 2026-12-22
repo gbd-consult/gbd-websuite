@@ -713,7 +713,7 @@ class VectorLayer:
             fullName=self.name,
             geometryName='',
             geometrySrid=0,
-            geometryType='',
+            geometryType=None,
             name=self.name,
             schema='',
         )
