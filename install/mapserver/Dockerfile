@@ -21,6 +21,7 @@ RUN apt -y update \
     libfribidi-dev \
     libharfbuzz-dev \
     libcairo2-dev \
+    librsvg2-dev \
     libfcgi-dev \
     libgeos-dev \
     libpq-dev \

@@ -455,3 +455,96 @@ def test_icon():
     image_original = image.from_path(f'{DIR}/icon.png')
 
     assert img.compare_to(image_original) < 0.01
+
+
+SVG_RED_SQUARE = '''<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+    <rect x="0" y="0" width="20" height="20" fill="#ff0000"/>
+</svg>
+'''
+
+
+def _svg_red_square_path():
+    path = gws.c.EPHEMERAL_DIR + '/mapserver_test_red_square.svg'
+    gws.u.write_file(path, SVG_RED_SQUARE)
+    return path
+
+
+def _draw_point(map):
+    return map.draw(
+        bounds=gws.Bounds(extent=[-50, -50, 50, 50], crs=crs.WEBMERCATOR),
+        size=(100, 100),
+    ).convert('RGBA').to_array()
+
+
+def test_svg_symbol():
+    path = _svg_red_square_path()
+    map = ms.new_map()
+
+    map.add_layer_from_config(f'''
+        LAYER
+            TYPE POINT
+            STATUS ON
+            PROJECTION "init=epsg:3857" END
+            FEATURE POINTS 0 0 END END
+            CLASS
+                STYLE
+                    SYMBOL "{path}"
+                    SIZE 20
+                END
+            END
+        END
+    ''')
+
+    arr = _draw_point(map)
+
+    assert tuple(arr[50, 50]) == (255, 0, 0, 255)
+    assert tuple(arr[50, 45]) == (255, 0, 0, 255)
+    assert arr[50, 30][3] == 0
+    assert arr[5, 5][3] == 0
+
+
+def test_svg_symbol_in_sld():
+    path = _svg_red_square_path()
+    sld_path = gws.c.EPHEMERAL_DIR + '/mapserver_test_svg.sld'
+    gws.u.write_file(sld_path, f'''<?xml version="1.0" encoding="UTF-8"?>
+        <StyledLayerDescriptor version="1.0.0"
+            xmlns="http://www.opengis.net/sld"
+            xmlns:xlink="http://www.w3.org/1999/xlink">
+            <NamedLayer>
+                <Name>layer_1</Name>
+                <UserStyle>
+                    <FeatureTypeStyle>
+                        <Rule>
+                            <PointSymbolizer>
+                                <Graphic>
+                                    <ExternalGraphic>
+                                        <OnlineResource xlink:type="simple" xlink:href="{path}"/>
+                                        <Format>image/svg+xml</Format>
+                                    </ExternalGraphic>
+                                    <Size>20</Size>
+                                </Graphic>
+                            </PointSymbolizer>
+                        </Rule>
+                    </FeatureTypeStyle>
+                </UserStyle>
+            </NamedLayer>
+        </StyledLayerDescriptor>
+    ''')
+
+    map = ms.new_map()
+    map.mapObj.web.validation.set('sld_external_graphic', '.')
+    lo = map.add_layer_from_config('''
+        LAYER
+            TYPE POINT
+            STATUS ON
+            PROJECTION "init=epsg:3857" END
+            FEATURE POINTS 0 0 END END
+        END
+    ''')
+    lo.applySLD(gws.u.read_file(sld_path), 'layer_1')
+
+    arr = _draw_point(map)
+
+    assert tuple(arr[50, 50]) == (255, 0, 0, 255)
+    assert arr[50, 30][3] == 0

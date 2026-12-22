@@ -57,7 +57,7 @@ Examples:
 
 UBUNTU_NAME = 'resolute'
 UBUNTU_VERSION = '26.04'
-MAPSERVER_VERSION = '8.6.6'
+MAPSERVER_VERSION = '8.6.7'
 VENDOR = 'gbdconsult'
 DESCRIPTION = 'GWS Server'
 DEFAULT_TIME_ZONE = 'Europe/Berlin'

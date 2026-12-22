@@ -147,7 +147,7 @@ build_in_container() {
         -DWITH_PROTOBUFC=1 \
         -DWITH_PYMAPSCRIPT_ANNOTATIONS=1 \
         -DWITH_PYTHON=1 \
-        -DWITH_RSVG=0 \
+        -DWITH_RSVG=1 \
         -DWITH_RUBY=0 \
         -DWITH_SOS=0 \
         -DWITH_SVGCAIRO=0 \
