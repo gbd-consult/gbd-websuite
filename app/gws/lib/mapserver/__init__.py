@@ -71,4 +71,4 @@ Example::
     img.to_path('/path/to/output.png')
 """
 
-from .core import version, Error, new_map, Map
+from .core import version, Error, new_map, layer_type_for, Map

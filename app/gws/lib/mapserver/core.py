@@ -1,8 +1,11 @@
 """MapServer map wrapper."""
 
-import mapscript
+from typing import Optional
+
 import os
 import re
+
+import mapscript
 
 import gws
 import gws.lib.image
@@ -31,6 +34,31 @@ _LAYER_TYPE_TO_MS = {
     gws.MapServerLayerType.raster: mapscript.MS_LAYER_RASTER,
 }
 
+
+_SLD_EXTERNAL_GRAPHIC_PATTERN = r'^/[^:]*$'
+
+_GEOMETRY_TYPE_TO_LAYER_TYPE = {
+    gws.GeometryType.point: gws.MapServerLayerType.point,
+    gws.GeometryType.multipoint: gws.MapServerLayerType.point,
+    gws.GeometryType.linestring: gws.MapServerLayerType.line,
+    gws.GeometryType.multilinestring: gws.MapServerLayerType.line,
+    gws.GeometryType.polygon: gws.MapServerLayerType.polygon,
+    gws.GeometryType.multipolygon: gws.MapServerLayerType.polygon,
+}
+
+
+def layer_type_for(geom_type: Optional[gws.GeometryType]) -> Optional[gws.MapServerLayerType]:
+    """Return the MapServer layer type for a geometry type.
+
+    Args:
+        geom_type: Geometry type.
+
+    Returns:
+        The layer type, or ``None`` if the geometry type has no fixed MapServer layer type,
+        e.g. a generic ``geometry`` or a geometry collection.
+    """
+
+    return _GEOMETRY_TYPE_TO_LAYER_TYPE.get(geom_type)
 
 
 def new_map(config: str = '') -> 'Map':
@@ -70,6 +98,10 @@ class Map:
             self.mapObj = mapscript.mapObj()
 
         self.mapObj.setConfigOption('MS_ERRORFILE', 'stderr')
+
+        # MapServer checks SLD ExternalGraphic URLs against this pattern and rejects all of them if it is not set.
+        # Allow absolute local paths only: MapServer downloads http URLs by itself, bypassing GWS network handling.
+        self.mapObj.web.validation.set('sld_external_graphic', _SLD_EXTERNAL_GRAPHIC_PATTERN)
 
     def copy(self) -> 'Map':
         """Create a copy of the map.
@@ -227,6 +259,40 @@ class Map:
 
         except mapscript.MapServerError as exc:
             raise Error(f'ms: draw error: {exc}') from exc
+
+    def draw_legend(self, key_size: gws.Size) -> gws.Image:
+        """Render the legend of the map as a transparent PNG.
+
+        The legend has one entry per layer class, labelled with the class name.
+
+        Args:
+            key_size: Size ``(width, height)`` of the legend keys in pixels.
+
+        Returns:
+            The legend image.
+
+        Raises:
+            ``Error``: If MapServer cannot render the legend.
+        """
+
+        w, h = int(key_size[0]), int(key_size[1])
+
+        try:
+            self.mapObj.setOutputFormat(mapscript.outputFormatObj('AGG/PNG'))
+            self.mapObj.outputformat.transparent = mapscript.MS_TRUE
+
+            # drawLegend needs a valid map size and extent, although it does not use them
+            self.mapObj.setSize(w, h)
+            self.mapObj.setExtent(0, 0, 1, 1)
+
+            self.mapObj.legend.keysizex = w
+            self.mapObj.legend.keysizey = h
+
+            res = self.mapObj.drawLegend()
+            return gws.lib.image.from_bytes(res.getBytes())
+
+        except mapscript.MapServerError as exc:
+            raise Error(f'ms: legend error: {exc}') from exc
 
     def to_string(self) -> str:
         """Convert the map to a mapfile string.

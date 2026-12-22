@@ -504,10 +504,8 @@ def test_svg_symbol():
     assert arr[5, 5][3] == 0
 
 
-def test_svg_symbol_in_sld():
-    path = _svg_red_square_path()
-    sld_path = gws.c.EPHEMERAL_DIR + '/mapserver_test_svg.sld'
-    gws.u.write_file(sld_path, f'''<?xml version="1.0" encoding="UTF-8"?>
+def _sld_with_external_graphic(href):
+    return f'''<?xml version="1.0" encoding="UTF-8"?>
         <StyledLayerDescriptor version="1.0.0"
             xmlns="http://www.opengis.net/sld"
             xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -519,7 +517,7 @@ def test_svg_symbol_in_sld():
                             <PointSymbolizer>
                                 <Graphic>
                                     <ExternalGraphic>
-                                        <OnlineResource xlink:type="simple" xlink:href="{path}"/>
+                                        <OnlineResource xlink:type="simple" xlink:href="{href}"/>
                                         <Format>image/svg+xml</Format>
                                     </ExternalGraphic>
                                     <Size>20</Size>
@@ -530,11 +528,11 @@ def test_svg_symbol_in_sld():
                 </UserStyle>
             </NamedLayer>
         </StyledLayerDescriptor>
-    ''')
+    '''
 
-    map = ms.new_map()
-    map.mapObj.web.validation.set('sld_external_graphic', '.')
-    lo = map.add_layer_from_config('''
+
+def _point_layer(map):
+    return map.add_layer_from_config('''
         LAYER
             TYPE POINT
             STATUS ON
@@ -542,9 +540,65 @@ def test_svg_symbol_in_sld():
             FEATURE POINTS 0 0 END END
         END
     ''')
-    lo.applySLD(gws.u.read_file(sld_path), 'layer_1')
+
+
+def test_svg_symbol_in_sld():
+    map = ms.new_map()
+    lo = _point_layer(map)
+    lo.applySLD(_sld_with_external_graphic(_svg_red_square_path()), 'layer_1')
 
     arr = _draw_point(map)
 
     assert tuple(arr[50, 50]) == (255, 0, 0, 255)
     assert arr[50, 30][3] == 0
+
+
+def test_sld_external_graphic_rejects_urls_and_relative_paths():
+    for href in ['http://example.com/symbol_1.svg', 'file:///data/symbol_1.svg', 'symbol_1.svg']:
+        map = ms.new_map()
+        lo = _point_layer(map)
+        with u.raises(Exception, match='sld_external_graphic'):
+            lo.applySLD(_sld_with_external_graphic(href), 'layer_1')
+
+
+def test_copy_keeps_sld_external_graphic_rule():
+    map = ms.new_map().copy()
+    lo = _point_layer(map)
+    with u.raises(Exception, match='sld_external_graphic'):
+        lo.applySLD(_sld_with_external_graphic('http://example.com/symbol_1.svg'), 'layer_1')
+
+
+def test_layer_type_for():
+    assert ms.layer_type_for(gws.GeometryType.point) == gws.MapServerLayerType.point
+    assert ms.layer_type_for(gws.GeometryType.multipoint) == gws.MapServerLayerType.point
+    assert ms.layer_type_for(gws.GeometryType.multilinestring) == gws.MapServerLayerType.line
+    assert ms.layer_type_for(gws.GeometryType.multipolygon) == gws.MapServerLayerType.polygon
+    assert ms.layer_type_for(gws.GeometryType.geometry) is None
+    assert ms.layer_type_for(None) is None
+
+
+def test_draw_legend():
+    map = ms.new_map()
+    map.add_layer_from_config('''
+        LAYER
+            TYPE POLYGON
+            STATUS ON
+            CLASS
+                NAME "class_1"
+                STYLE COLOR 255 0 0 END
+            END
+            CLASS
+                NAME "class_2"
+                STYLE COLOR 0 255 0 END
+            END
+        END
+    ''')
+
+    img = map.draw_legend((20, 20))
+    w, h = img.size()
+
+    assert h >= 2 * 20
+    arr = img.convert('RGBA').to_array()
+    colors = {tuple(p) for row in arr for p in row}
+    assert (255, 0, 0, 255) in colors
+    assert (0, 255, 0, 255) in colors

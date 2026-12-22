@@ -16,6 +16,12 @@ Submodules:
   type and SRID of PostGIS columns, also for constraint-based geometry columns
   without a type modifier, via ``public.geometry_columns``.
 - ``layer``: the ``postgres`` vector layer that shows the features of a table.
+- ``imagelayer``: the ``postgresimage`` layer that shows the features of a table
+  as an image, rendered by MapServer and styled with an SLD file (default style
+  in ``sld/default.sld``). Search, models and OWS feature output work as in the
+  ``postgres`` layer; the layer can also be published in WMS and WMTS.
+- ``imagelegend``: the legend of the ``postgresimage`` layer, drawn by MapServer
+  from the SLD rules.
 - ``model``: the ``postgres`` model that reads and writes the records of a table.
 - ``finder``: the ``postgres`` finder that searches a table by keyword,
   geometry and filter. The search itself is done by the ``postgres`` models of
@@ -43,6 +49,14 @@ Example::
         type "postgres"
         dbUid "main_db"
         tableName "edit.poi"
+    }
+
+    map.layers+ {
+        title "Districts"
+        type "postgresimage"
+        tableName "edit.district"
+        sldPath "/data/styles/district.sld"
+        sldName "district"
     }
 
     storage.providers+ {

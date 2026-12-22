@@ -1,0 +1,37 @@
+uid "postgres_image"
+
+title "PostgreSQL Layer als Bild"
+
+metadata.keywords [ "vektordaten" "datenbank" "sld" ]
+
+metadata.abstract """
+PostGIS-Tabellen mit Points of Interest und Stadtbezirken in Düsseldorf, auf dem Server als Bild gerendert.
+
+Ein `postgresimage`-Layer zeigt dieselben Daten wie ein `postgres`-Layer, zeichnet sie aber mit MapServer als Bild, statt die Features an den Client zu senden. Das eignet sich für große Tabellen und für Layer, die in WMS- oder WMTS-Diensten veröffentlicht werden.
+
+- Die POIs werden mit einer SLD-Datei gestaltet, angegeben mit `sldPath` und `sldName`. Je Kategorie gibt es eine Regel mit einem SVG-Symbol und einer Beschriftung aus der Spalte `name`; die Legende zeigt einen Eintrag je Regel.
+- Die Stadtbezirke verwenden den eingebauten Standardstil: halbtransparente blaue Punkte, Linien oder Flächen, je nach Geometrietyp der Tabelle.
+
+Suche, Objektinformation und Datenmodelle funktionieren wie beim `postgres`-Layer.
+"""
+
+map {
+    center {demo_point_duesseldorf_3857}
+    zoom.initScale 30000
+}
+
+map.layers+ {
+    title "POIs"
+    type "postgresimage"
+    tableName "edit.poi_small"
+    sldPath "/gws-app/gws/plugin/postgres/_demo/sld/poi.sld"
+    sldName "poi"
+}
+
+map.layers+ {
+    title "Districts"
+    type "postgresimage"
+    tableName "edit.district"
+}
+
+{demo_osm_background}
