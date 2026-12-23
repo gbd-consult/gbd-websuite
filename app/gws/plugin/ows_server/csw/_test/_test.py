@@ -20,6 +20,7 @@ def root():
         owsServices+ {
             type "csw"
             uid "CSW_1"
+            maxFeatureCount 10000
             withInspireMeta true
             metadata {DEFAULT_METADATA}
         }
@@ -90,6 +91,7 @@ def root_with_record():
         owsServices+ {
             type "csw"
             uid "CSW_1"
+            maxFeatureCount 10000
             metadata {DEFAULT_METADATA}
         }
 
@@ -151,6 +153,7 @@ def test_GetRecords_output_schema_default(root_with_record: gws.Root):
         '/_/owsService',
         query_string={
             'request': 'GetRecords',
+            'resultType': 'results',
             'serviceUid': 'CSW_1',
         },
     )
@@ -166,6 +169,7 @@ def test_GetRecords_output_schema_gmd(root_with_record: gws.Root):
         '/_/owsService',
         query_string={
             'request': 'GetRecords',
+            'resultType': 'results',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_GMD,
         },
@@ -182,6 +186,7 @@ def test_GetRecords_output_schema_csw(root_with_record: gws.Root):
         '/_/owsService',
         query_string={
             'request': 'GetRecords',
+            'resultType': 'results',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_CSW,
         },
@@ -198,7 +203,7 @@ def test_GetRecords_output_schema_csw_post(root_with_record: gws.Root):
     s = u.http.post(
         root_with_record,
         '/_/owsService/serviceUid/CSW_1',
-        data=f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" outputSchema="{OUTPUT_SCHEMA_CSW}"/>',
+        data=f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" outputSchema="{OUTPUT_SCHEMA_CSW}" resultType="results"/>',
         content_type='application/xml',
     )
     el = gws.lib.xmlx.from_string(s.get_data(), gws.XmlOptions(removeNamespaces=True))
@@ -211,6 +216,7 @@ def test_GetRecords_output_schema_invalid(root_with_record: gws.Root):
         '/_/owsService',
         query_string={
             'request': 'GetRecords',
+            'resultType': 'results',
             'serviceUid': 'CSW_1',
             'outputSchema': 'schema_1',
         },
@@ -296,6 +302,7 @@ def _custom_prefixes(root, query):
         '/_/owsService',
         query_string={
             'request': 'GetRecords',
+            'resultType': 'results',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_GMD,
             **query,
@@ -324,3 +331,93 @@ def test_namespace_param_ignores_default_namespace(root_with_record: gws.Root):
         ns = _custom_prefixes(root_with_record, {'namespace': f'xmlns({default}),xmlns(x_1={OUTPUT_SCHEMA_GMD})'})
         assert ns['x_1'] == OUTPUT_SCHEMA_GMD
         assert ns['csw'] == OUTPUT_SCHEMA_CSW
+
+
+@u.fixture(scope='module')
+def root_with_many_records():
+    cfg = """
+        permissions.all "allow all"
+
+        actions [
+            { type "ows" }
+        ]
+
+        owsServices+ {
+            type "csw"
+            uid "CSW_1"
+            maxFeatureCount 11
+        }
+    """
+    for n in range(1, 13):
+        cfg += f"""
+            projects+ {{
+                uid "PROJECT_{n}"
+                title "PROJECT_{n}"
+                metadata.catalogUid "project_{n}"
+            }}
+        """
+
+    yield u.gws_root(cfg)
+
+
+def _search_results(res):
+    assert gws.lib.xmlx.validator.validate(res.get_data())
+    el = gws.lib.xmlx.from_string(res.get_data(), gws.XmlOptions(removeNamespaces=True)).find('SearchResults')
+    uids = [r.textof('identifier') for r in el.findall('Record')]
+    assert int(el.get('numberOfRecordsReturned')) == len(uids)
+    assert int(el.get('numberOfRecordsMatched')) == 12
+    return uids, int(el.get('nextRecord'))
+
+
+def _get_records(root, **query):
+    return u.http.get(root, '/_/owsService', query_string={'request': 'GetRecords', 'serviceUid': 'CSW_1', **query})
+
+
+def _uids(start, end):
+    return [f'project_{n}' for n in range(start, end + 1)]
+
+
+def test_GetRecords_hits(root_with_many_records: gws.Root):
+    root = root_with_many_records
+    assert _search_results(_get_records(root)) == ([], 1)
+    assert _search_results(_get_records(root, resultType='hits')) == ([], 1)
+    assert _search_results(_get_records(root, resultType='hits', startPosition=5)) == ([], 5)
+    assert _search_results(_get_records(root, resultType='hits', startPosition=13)) == ([], 0)
+
+
+def test_GetRecords_paging(root_with_many_records: gws.Root):
+    root = root_with_many_records
+    assert _search_results(_get_records(root, resultType='results')) == (_uids(1, 10), 11)
+    assert _search_results(_get_records(root, resultType='results', startPosition=11)) == (_uids(11, 12), 0)
+    assert _search_results(_get_records(root, resultType='results', maxRecords=5)) == (_uids(1, 5), 6)
+    assert _search_results(_get_records(root, resultType='results', startPosition=6, maxRecords=5)) == (_uids(6, 10), 11)
+    assert _search_results(_get_records(root, resultType='results', startPosition=8, maxRecords=5)) == (_uids(8, 12), 0)
+    assert _search_results(_get_records(root, resultType='results', startPosition=13)) == ([], 0)
+    assert _search_results(_get_records(root, resultType='results', maxRecords=0)) == ([], 1)
+
+
+def test_GetRecords_max_feature_count(root_with_many_records: gws.Root):
+    assert _search_results(_get_records(root_with_many_records, resultType='results', maxRecords=100)) == (_uids(1, 11), 12)
+
+
+def test_GetRecords_paging_post(root_with_many_records: gws.Root):
+    s = u.http.post(
+        root_with_many_records,
+        '/_/owsService/serviceUid/CSW_1',
+        data=f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" resultType="results" startPosition="3" maxRecords="2"/>',
+        content_type='application/xml',
+    )
+    assert _search_results(s) == (_uids(3, 4), 5)
+
+
+def test_GetRecords_paging_invalid(root_with_many_records: gws.Root):
+    for query in [
+        {'resultType': 'type_1'},
+        {'startPosition': 0},
+        {'startPosition': 'x'},
+        {'maxRecords': -1},
+        {'maxRecords': 'x'},
+    ]:
+        s = _get_records(root_with_many_records, **query)
+        assert s.status_code == 400
+        assert 'InvalidParameterValue' in s.text

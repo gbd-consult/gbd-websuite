@@ -66,7 +66,7 @@ def caps(ta: server.TemplateArgs):
                 tag('OWS_0:Value', gws.lib.xmlx.namespace.c.CSW.uri),
                 tag('OWS_0:Value', gws.lib.xmlx.namespace.c.GMD.uri),
             ),
-            tag('OWS_0:Parameter', {'name': 'resultType'}, tag('OWS_0:Value', 'results')),
+            tag('OWS_0:Parameter', {'name': 'resultType'}, tag('OWS_0:Value', 'hits'), tag('OWS_0:Value', 'results')),
             tag('OWS_0:Parameter', {'name': 'ElementSetName'}, tag('OWS_0:Value', 'full')),
             tag('OWS_0:Parameter', {'name': 'CONSTRAINTLANGUAGE'}, tag('OWS_0:Value', 'FILTER')),
             tag('OWS_0:Parameter', {'name': 'version'}, tag('OWS_0:Value', ta.version)),

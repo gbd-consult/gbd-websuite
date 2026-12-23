@@ -16,8 +16,10 @@ object or its map has an extent and a CRS, the WGS84 extent is added, and the
 initial scale of the closest map becomes the spatial resolution.
 
 GetRecords supports an FES filter in ``Query/Constraint/Filter`` of an XML
-request; without a filter all records are returned. GetRecordById looks up
-a record by the ``id`` parameter.
+request; without a filter all records match. As in the standard, the default
+``resultType`` is ``hits``, which returns only the number of matching records;
+``results`` returns a page of ``maxRecords`` (10 by default) records from
+``startPosition``. GetRecordById looks up a record by the ``id`` parameter.
 
 Templates:
 
@@ -105,6 +107,8 @@ _DEFAULT_METADATA = dict(
 )
 
 
+_DEFAULT_MAX_RECORDS = 10
+
 _OUTPUT_SCHEMA_TO_PROFILE = {
     gws.lib.xmlx.namespace.c.CSW.uri: server.CswProfile.DCMI,
     gws.lib.xmlx.namespace.c.GMD.uri: server.CswProfile.ISO,
@@ -175,8 +179,9 @@ class Object(server.service.Object):
         params = {}
 
         params['REQUEST'] = xml.name
-        if xml.get('outputSchema'):
-            params['OUTPUTSCHEMA'] = xml.get('outputSchema')
+        for name in ['outputSchema', 'resultType', 'startPosition', 'maxRecords']:
+            if xml.get(name):
+                params[name.upper()] = xml.get(name)
         return params
 
     ##
@@ -211,7 +216,8 @@ class Object(server.service.Object):
     def handle_get_records(self, sr: server.request.Object):
         """Handle the GetRecords operation.
 
-        Returns all records that match the filter of the request.
+        Returns the requested page of the records that match the filter of the
+        request, or only their number, if the result type is ``hits``.
 
         Args:
             sr: Service request.
@@ -219,12 +225,26 @@ class Object(server.service.Object):
         Returns:
             The search results document.
         """
+        result_type = sr.string_param('RESULTTYPE', values={'hits', 'results'}, default='hits')
+        start = sr.int_param('STARTPOSITION', default=1)
+        if start < 1:
+            raise server.error.InvalidParameterValue('STARTPOSITION')
+        limit = sr.int_param('MAXRECORDS', default=_DEFAULT_MAX_RECORDS)
+        if limit < 0:
+            raise server.error.InvalidParameterValue('MAXRECORDS')
+        limit = min(limit, self.maxFeatureCount)
+
         mds = self._find_metas(sr)
+        members = []
+        if result_type == 'results':
+            members = mds[start - 1 : start - 1 + limit]
+        next_record = start + len(members)
 
         mdc = server.MetadataCollection(
-            members=mds,
+            members=members,
             numMatched=len(mds),
-            numReturned=len(mds),
+            numReturned=len(members),
+            nextRecord=next_record if next_record <= len(mds) else 0,
             timestamp=gws.lib.datetimex.to_iso_string(with_tz=':'),
         )
 
@@ -233,7 +253,6 @@ class Object(server.service.Object):
             '',
             metadataCollection=mdc,
             cswOutputProfile=self._requested_output_profile(sr),
-            next=0,
         )
 
     def handle_get_record_by_id(self, sr: server.request.Object):
@@ -348,7 +367,7 @@ class Object(server.service.Object):
             flt_el = sr.xmlElement.findfirst('Query/Constraint/Filter')
 
         if not flt_el:
-            return self.mdMap.values()
+            return list(self.mdMap.values())
 
         flt = gws.base.search.filter.from_fes_element(flt_el)
         m = gws.base.search.filter.Matcher()
