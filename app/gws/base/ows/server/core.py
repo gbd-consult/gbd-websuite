@@ -96,6 +96,15 @@ class MetadataCollection(gws.Data):
     """Position of the next record, for paging."""
 
 
+class CswProfile(gws.Enum):
+    """Metadata profile for the CSW service."""
+
+    ISO = 'ISO'
+    """ISO 19115 metadata profile."""
+    DCMI = 'DCMI'
+    """Dublin Core metadata profile."""
+
+
 IMAGE_VERBS = {
     gws.OwsVerb.GetMap,
     gws.OwsVerb.GetTile,

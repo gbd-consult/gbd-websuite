@@ -1,4 +1,4 @@
-"""CSW 2.0.2 GetCapabilities template (ISO)."""
+"""CSW 2.0.2 GetCapabilities template."""
 
 import gws.base.ows.server as server
 import gws.base.ows.server.templatelib as tpl
@@ -36,7 +36,12 @@ def caps(ta: server.TemplateArgs):
             'OWS_0:Operation',
             {'name': 'DescribeRecord'},
             tpl.ows_service_url(ta, ns='OWS_0'),
-            tag('OWS_0:Parameter', {'name': 'typeName'}, tag('OWS_0:Value', 'gmd:MD_Metadata')),
+            tag(
+                'OWS_0:Parameter',
+                {'name': 'typeName'},
+                tag('OWS_0:Value', 'csw:Record'),
+                tag('OWS_0:Value', 'gmd:MD_Metadata'),
+            ),
             tag('OWS_0:Parameter', {'name': 'outputFormat'}, tag('OWS_0:Value', 'application/xml')),
             tag('OWS_0:Parameter', {'name': 'schemaLanguage'}, tag('OWS_0:Value', 'http://www.w3.org/XML/Schema')),
             tag('OWS_0:Parameter', {'name': 'resultType'}, tag('OWS_0:Value', 'hits'), tag('OWS_0:Value', 'results')),
@@ -48,13 +53,36 @@ def caps(ta: server.TemplateArgs):
             'OWS_0:Operation',
             {'name': 'GetRecords'},
             tpl.ows_service_url(ta, post=True, ns='OWS_0'),
-            tag('OWS_0:Parameter', {'name': 'typeName'}, tag('OWS_0:Value', 'gmd:MD_Metadata')),
+            tag(
+                'OWS_0:Parameter',
+                {'name': 'typeNames'},
+                tag('OWS_0:Value', 'csw:Record'),
+                tag('OWS_0:Value', 'gmd:MD_Metadata'),
+            ),
             tag('OWS_0:Parameter', {'name': 'outputFormat'}, tag('OWS_0:Value', 'application/xml')),
-            tag('OWS_0:Parameter', {'name': 'outputSchema'}, tag('OWS_0:Value', 'http://www.opengis.net/cat/csw/2.0.2')),
+            tag(
+                'OWS_0:Parameter',
+                {'name': 'outputSchema'},
+                tag('OWS_0:Value', gws.lib.xmlx.namespace.c.CSW.uri),
+                tag('OWS_0:Value', gws.lib.xmlx.namespace.c.GMD.uri),
+            ),
             tag('OWS_0:Parameter', {'name': 'resultType'}, tag('OWS_0:Value', 'results')),
             tag('OWS_0:Parameter', {'name': 'ElementSetName'}, tag('OWS_0:Value', 'full')),
             tag('OWS_0:Parameter', {'name': 'CONSTRAINTLANGUAGE'}, tag('OWS_0:Value', 'FILTER')),
             tag('OWS_0:Parameter', {'name': 'version'}, tag('OWS_0:Value', ta.version)),
+        ),
+        tag(
+            'OWS_0:Operation',
+            {'name': 'GetRecordById'},
+            tpl.ows_service_url(ta, ns='OWS_0'),
+            tag('OWS_0:Parameter', {'name': 'outputFormat'}, tag('OWS_0:Value', 'application/xml')),
+            tag(
+                'OWS_0:Parameter',
+                {'name': 'outputSchema'},
+                tag('OWS_0:Value', gws.lib.xmlx.namespace.c.CSW.uri),
+                tag('OWS_0:Value', gws.lib.xmlx.namespace.c.GMD.uri),
+            ),
+            tag('OWS_0:Parameter', {'name': 'ElementSetName'}, tag('OWS_0:Value', 'full')),
         ),
         tag(
             'OWS_0:Constraint',

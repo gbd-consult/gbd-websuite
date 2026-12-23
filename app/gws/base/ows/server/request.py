@@ -51,6 +51,8 @@ class TemplateArgs(gws.TemplateArgs):
     """Requested service version as an integer, e.g. ``130`` for ``1.3.0``."""
     tileMatrixSets: list[gws.TileMatrixSet]
     """Tile matrix sets (WMTS)."""
+    cswOutputProfile: core.CswProfile
+    """Profile of the returned records (CSW)."""
 
 
 class Object:
@@ -96,7 +98,7 @@ class Object:
     xmlElement: Optional[gws.XmlElement]
     """Request body for XML POST requests."""
     customNamespacePrefixes: dict
-    """Custom namespace prefixes (uri -> prefix) requested with the ``NAMESPACES`` parameter."""
+    """Custom namespace prefixes (uri -> prefix) requested with the ``NAMESPACES`` or ``NAMESPACE`` parameter."""
 
     def __init__(
         self,
@@ -145,7 +147,7 @@ class Object:
             if s and s > self.service.updateSequence:
                 raise error.InvalidUpdateSequence()
 
-        self.customNamespacePrefixes = self.requested_xmlns_replacements()
+        self.customNamespacePrefixes = self.requested_custom_namespace_prefixes()
 
     def require_project(self):
         """Load the project and the layer caps, the project is required.
@@ -427,24 +429,28 @@ class Object:
             return self.service.defaultFeatureCount
         return min(self.service.maxFeatureCount, s)
 
-    def requested_xmlns_replacements(self):
-        """Read custom namespace prefixes from the ``NAMESPACES`` parameter.
+    def requested_custom_namespace_prefixes(self) -> dict[str, str]:
+        """Read custom namespace prefixes from the ``NAMESPACES`` or ``NAMESPACE`` parameter.
+
+        Default namespaces (without a prefix) are ignored.
 
         Returns:
             A dict mapping namespace uris to prefixes.
         """
 
-        s = self.string_param('NAMESPACES', default='')
+        s = self.string_param('NAMESPACES,NAMESPACE', default='')
         if not s:
             return {}
 
-        # OGC 09-025r1, Table 7
-        # xmlns(xml,http://www.w3.org/XML/1998/namespace),xmlns(ns37,https://our-ns),xmlns(wfs ... etc
+        # WFS 2.0 (OGC 09-025r1, Table 7), comma-separated:
+        # NAMESPACES=xmlns(xml,http://www.w3.org/XML/1998/namespace),xmlns(ns37,https://our-ns)
+        # CSW 2.0.2 (OGC 07-006r1) and WFS 1.1 (OGC 04-094), '='-separated:
+        # NAMESPACE=xmlns(gmd=http://www.isotc211.org/2005/gmd),xmlns(ns37=https://our-ns)
 
         d = {}
 
-        for xmlns, uri in re.findall(r'xmlns\((.+?),(.+?)\)', s):
-            d[uri.strip()] = xmlns.strip()
+        for prefix, uri in re.findall(r'xmlns\(\s*([^\W\d][\w.-]*)\s*[,=]([^()]+)\)', s):
+            d[uri.strip()] = prefix
 
         return d
 

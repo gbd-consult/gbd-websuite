@@ -2,9 +2,12 @@
 
 Basic implementation of the OGC Catalogue Service for the Web (CSW) 2.0.2.
 Only a small subset of the standard is supported: the operations
-GetCapabilities, DescribeRecord, GetRecords and GetRecordById, with records
-in the ISO 19115 profile. The ``profile`` option is not evaluated; the profile
-is always ISO.
+GetCapabilities, DescribeRecord, GetRecords and GetRecordById.
+
+GetRecords and GetRecordById support the ``outputSchema`` parameter: Dublin Core
+``csw:Record`` (``http://www.opengis.net/cat/csw/2.0.2``, the default) or ISO 19139
+records (``http://www.isotc211.org/2005/gmd``). DescribeRecord always returns the
+schemas of both record types.
 
 The catalog is collected after the configuration: every object in the tree
 that has metadata with a ``catalogUid`` and is public becomes a record. A link
@@ -18,10 +21,10 @@ a record by the ``id`` parameter.
 
 Templates:
 
-- ``templates/iso/getCapabilities.cx.py``: ``ows.GetCapabilities``.
-- ``templates/iso/describeRecord.cx.py``: ``ows.DescribeRecord``.
-- ``templates/iso/getRecords.cx.py``: ``ows.GetRecords``.
-- ``templates/iso/getRecordById.cx.py``: ``ows.GetRecordById``.
+- ``templates/getCapabilities.cx.py``: ``ows.GetCapabilities``.
+- ``templates/describeRecord.cx.py``: ``ows.DescribeRecord``.
+- ``templates/getRecords.cx.py``: ``ows.GetRecords``.
+- ``templates/getRecordById.cx.py``: ``ows.GetRecordById``.
 
 References:
 
@@ -44,7 +47,7 @@ Example::
     }
 """
 
-from typing import cast
+from typing import Optional, cast
 import gws
 import gws.base.metadata
 import gws.base.map
@@ -56,33 +59,35 @@ import gws.lib.crs
 import gws.lib.datetimex
 import gws.lib.extent
 import gws.lib.mime
+import gws.lib.net
+import gws.lib.xmlx
 import gws.gis.zoom
 
 
 _cdir = gws.u.dirname(__file__)
 
-_DEFAULT_TEMPLATES_ISO = [
+_DEFAULT_TEMPLATES = [
     gws.Config(
         type='py',
-        path=f'{_cdir}/templates/iso/getCapabilities.cx.py',
+        path=f'{_cdir}/templates/getCapabilities.cx.py',
         subject='ows.GetCapabilities',
         mimeTypes=[gws.lib.mime.XML],
     ),
     gws.Config(
         type='py',
-        path=f'{_cdir}/templates/iso/describeRecord.cx.py',
+        path=f'{_cdir}/templates/describeRecord.cx.py',
         subject='ows.DescribeRecord',
         mimeTypes=[gws.lib.mime.XML],
     ),
     gws.Config(
         type='py',
-        path=f'{_cdir}/templates/iso/getRecords.cx.py',
+        path=f'{_cdir}/templates/getRecords.cx.py',
         subject='ows.GetRecords',
         mimeTypes=[gws.lib.mime.XML],
     ),
     gws.Config(
         type='py',
-        path=f'{_cdir}/templates/iso/getRecordById.cx.py',
+        path=f'{_cdir}/templates/getRecordById.cx.py',
         subject='ows.GetRecordById',
         mimeTypes=[gws.lib.mime.XML],
     ),
@@ -100,21 +105,18 @@ _DEFAULT_METADATA = dict(
 )
 
 
-class Profile(gws.Enum):
-    """Metadata profile for the CSW service."""
-
-    ISO = 'ISO'
-    """ISO 19115 metadata profile."""
-    DCMI = 'DCMI'
-    """Dublin Core metadata profile."""
+_OUTPUT_SCHEMA_TO_PROFILE = {
+    gws.lib.xmlx.namespace.c.CSW.uri: server.CswProfile.DCMI,
+    gws.lib.xmlx.namespace.c.GMD.uri: server.CswProfile.ISO,
+}
 
 
 @gws.ext.config.owsService('csw')
 class Config(server.service.Config):
     """Catalogue service that publishes metadata records."""
 
-    profile: Profile = Profile.ISO
-    """Metadata profile."""
+    profile: Optional[server.CswProfile]
+    """Ignored. (deprecated in 8.6)"""
 
 
 @gws.ext.object.owsService('csw')
@@ -126,15 +128,14 @@ class Object(server.service.Object):
 
     mdMap: dict[str, gws.Metadata]
     """Catalog records by catalog UID."""
-    profile: Profile
-    """Metadata profile of the records."""
 
     def configure(self):
         self.mdMap = {}
-        self.profile = Profile.ISO
+        if self.cfg('profile') is not None:
+            self.root.config_warning('"owsService.profile" is deprecated and ignored')
 
     def configure_templates(self):
-        extra = _DEFAULT_TEMPLATES_ISO
+        extra = _DEFAULT_TEMPLATES
         return gws.config.util.configure_templates_for(self, extra=extra)
 
     def configure_metadata(self):
@@ -174,6 +175,8 @@ class Object(server.service.Object):
         params = {}
 
         params['REQUEST'] = xml.name
+        if xml.get('outputSchema'):
+            params['OUTPUTSCHEMA'] = xml.get('outputSchema')
         return params
 
     ##
@@ -229,6 +232,7 @@ class Object(server.service.Object):
             sr,
             '',
             metadataCollection=mdc,
+            cswOutputProfile=self._requested_output_profile(sr),
             next=0,
         )
 
@@ -255,6 +259,7 @@ class Object(server.service.Object):
             sr,
             '',
             metadataCollection=mdc,
+            cswOutputProfile=self._requested_output_profile(sr),
             next=0,
         )
 
@@ -320,12 +325,21 @@ class Object(server.service.Object):
 
     def _make_link(self, cid):
         """Create a metadata link to the GetRecordById URL of a record."""
+        path = gws.u.action_url_path('owsService', serviceUid=self.uid, request='GetRecordById', id=cid)
         return gws.MetadataLink(
-            url=gws.u.action_url_path('owsService', serviceUid=self.uid, request='GetRecordById', id=cid),
+            url=gws.lib.net.add_params(path, outputSchema=gws.lib.xmlx.namespace.c.GMD.uri),
             format=gws.lib.mime.XML,
-            type='TC211' if self.profile == 'ISO' else 'DCMI',
+            type='TC211',
             function='download',
         )
+
+    def _requested_output_profile(self, sr: server.request.Object) -> server.CswProfile:
+        """Return the profile given by the ``outputSchema`` parameter, ``DCMI`` by default."""
+        uri = sr.string_param('OUTPUTSCHEMA', default=gws.lib.xmlx.namespace.c.CSW.uri)
+        profile = _OUTPUT_SCHEMA_TO_PROFILE.get(uri)
+        if not profile:
+            raise server.error.InvalidParameterValue('OUTPUTSCHEMA')
+        return profile
 
     def _find_metas(self, sr: server.request.Object):
         """Return the records that match the filter of an XML request, or all records."""
