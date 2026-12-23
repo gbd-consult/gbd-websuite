@@ -33,7 +33,7 @@ function tilePath(z, x, y) {
 
 function tileUrl(tileCoord) {
     const x = tileCoord[1];
-    const y = -tileCoord[2] - 1;
+    const y = tileCoord[2];
     const r = S.range;
     if (!r || x < r[0] || x > r[2] || y < r[1] || y > r[3]) return undefined;
     return `${C.url}${S.name}/${S.z}/${x}/${y}.${S.ext}`;
@@ -157,8 +157,10 @@ function showMap() {
     }
 
     const code = S.crs.epsg;
-    if (ol.proj.setProj4) ol.proj.setProj4(proj4);
-    if (!ol.proj.get(code) && S.crs.proj4text) proj4.defs(code, S.crs.proj4text);
+    if (!ol.proj.get(code) && S.crs.proj4text) {
+        proj4.defs(code, S.crs.proj4text);
+        ol.proj.proj4.register(proj4);
+    }
     const proj = ol.proj.get(code);
     if (!proj) {
         const empty = document.querySelector('#status .status-empty');
