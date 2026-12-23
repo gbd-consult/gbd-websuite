@@ -240,8 +240,10 @@ class Map:
         try:
             gws.debug.time_start(f'mapserver.draw {bounds=} {size=}')
 
-            self.mapObj.setOutputFormat(mapscript.outputFormatObj('AGG/PNG'))
-            self.mapObj.outputformat.transparent = mapscript.MS_TRUE
+            fmt = mapscript.outputFormatObj('AGG/PNG')
+            fmt.imagemode = mapscript.MS_IMAGEMODE_RGBA
+            fmt.transparent = mapscript.MS_TRUE
+            self.mapObj.setOutputFormat(fmt)
 
             # setSize re-derives the extent from the current cellsize, so it must
             # come first, otherwise a reused map object overwrites the new extent.
@@ -278,8 +280,10 @@ class Map:
         w, h = int(key_size[0]), int(key_size[1])
 
         try:
-            self.mapObj.setOutputFormat(mapscript.outputFormatObj('AGG/PNG'))
-            self.mapObj.outputformat.transparent = mapscript.MS_TRUE
+            fmt = mapscript.outputFormatObj('AGG/PNG')
+            fmt.imagemode = mapscript.MS_IMAGEMODE_RGBA
+            fmt.transparent = mapscript.MS_TRUE
+            self.mapObj.setOutputFormat(fmt)
 
             # drawLegend needs a valid map size and extent, although it does not use them
             self.mapObj.setSize(w, h)
