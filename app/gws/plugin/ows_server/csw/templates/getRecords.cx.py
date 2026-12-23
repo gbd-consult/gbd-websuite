@@ -30,7 +30,7 @@ def doc(ta: server.TemplateArgs):
     yield tag(
         'CSW:SearchResults',
         {
-            'elementSet': 'full',
+            'elementSet': ta.cswElementSet,
             'nextRecord': mdc.nextRecord,
             'numberOfRecordsMatched': mdc.numMatched,
             'numberOfRecordsReturned': mdc.numReturned,

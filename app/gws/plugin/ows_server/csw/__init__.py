@@ -6,8 +6,9 @@ GetCapabilities, DescribeRecord, GetRecords and GetRecordById.
 
 GetRecords and GetRecordById support the ``outputSchema`` parameter: Dublin Core
 ``csw:Record`` (``http://www.opengis.net/cat/csw/2.0.2``, the default) or ISO 19139
-records (``http://www.isotc211.org/2005/gmd``). DescribeRecord always returns the
-schemas of both record types.
+records (``http://www.isotc211.org/2005/gmd``). The ``ElementSetName`` parameter
+selects the level of detail: ``brief``, ``summary`` (the default) or ``full``.
+DescribeRecord always returns the schemas of both record types.
 
 The catalog is collected after the configuration: every object in the tree
 that has metadata with a ``catalogUid`` and is public becomes a record. A link
@@ -182,6 +183,12 @@ class Object(server.service.Object):
         for name in ['outputSchema', 'resultType', 'startPosition', 'maxRecords']:
             if xml.get(name):
                 params[name.upper()] = xml.get(name)
+        element_set = xml.textof('Query/ElementSetName', 'ElementSetName')
+        if element_set:
+            params['ELEMENTSETNAME'] = element_set.strip()
+        uid = xml.textof('Id')
+        if uid:
+            params['ID'] = uid.strip()
         return params
 
     ##
@@ -253,6 +260,7 @@ class Object(server.service.Object):
             '',
             metadataCollection=mdc,
             cswOutputProfile=self._requested_output_profile(sr),
+            cswElementSet=self._requested_element_set(sr),
         )
 
     def handle_get_record_by_id(self, sr: server.request.Object):
@@ -279,6 +287,7 @@ class Object(server.service.Object):
             '',
             metadataCollection=mdc,
             cswOutputProfile=self._requested_output_profile(sr),
+            cswElementSet=self._requested_element_set(sr),
             next=0,
         )
 
@@ -346,7 +355,11 @@ class Object(server.service.Object):
         """Create a metadata link to the GetRecordById URL of a record."""
         path = gws.u.action_url_path('owsService', serviceUid=self.uid, request='GetRecordById', id=cid)
         return gws.MetadataLink(
-            url=gws.lib.net.add_params(path, outputSchema=gws.lib.xmlx.namespace.c.GMD.uri),
+            url=gws.lib.net.add_params(
+                path,
+                outputSchema=gws.lib.xmlx.namespace.c.GMD.uri,
+                elementSetName=server.CswElementSet.full,
+            ),
             format=gws.lib.mime.XML,
             type='TC211',
             function='download',
@@ -359,6 +372,14 @@ class Object(server.service.Object):
         if not profile:
             raise server.error.InvalidParameterValue('OUTPUTSCHEMA')
         return profile
+
+    def _requested_element_set(self, sr: server.request.Object) -> server.CswElementSet:
+        """Return the level of detail given by the ``ElementSetName`` parameter, ``summary`` by default."""
+        es = server.CswElementSet
+        return cast(
+            server.CswElementSet,
+            sr.string_param('ELEMENTSETNAME', values={es.brief, es.summary, es.full}, default=es.summary),
+        )
 
     def _find_metas(self, sr: server.request.Object):
         """Return the records that match the filter of an XML request, or all records."""
@@ -376,6 +397,7 @@ class Object(server.service.Object):
 
     def _find_meta_by_id(self, sr: server.request.Object):
         """Return the record with the catalog UID given by the ``id`` parameter."""
+        uid = sr.string_param('ID', default='')
         for md in self.mdMap.values():
-            if md.catalogUid == sr.req.param('id'):
+            if md.catalogUid == uid:
                 return md

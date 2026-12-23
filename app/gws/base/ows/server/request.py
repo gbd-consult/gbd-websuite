@@ -53,6 +53,8 @@ class TemplateArgs(gws.TemplateArgs):
     """Tile matrix sets (WMTS)."""
     cswOutputProfile: core.CswProfile
     """Profile of the returned records (CSW)."""
+    cswElementSet: core.CswElementSet
+    """Level of detail of the returned records (CSW)."""
 
 
 class Object:

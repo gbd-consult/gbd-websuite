@@ -120,6 +120,7 @@ def test_GetRecordById(root_with_record: gws.Root):
             'request': 'GetRecordById',
             'serviceUid': 'CSW_1',
             'id': 'project_1',
+            'elementSetName': 'full',
             'outputSchema': OUTPUT_SCHEMA_GMD,
         },
     )
@@ -154,6 +155,7 @@ def test_GetRecords_output_schema_default(root_with_record: gws.Root):
         query_string={
             'request': 'GetRecords',
             'resultType': 'results',
+            'elementSetName': 'full',
             'serviceUid': 'CSW_1',
         },
     )
@@ -170,6 +172,7 @@ def test_GetRecords_output_schema_gmd(root_with_record: gws.Root):
         query_string={
             'request': 'GetRecords',
             'resultType': 'results',
+            'elementSetName': 'full',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_GMD,
         },
@@ -187,6 +190,7 @@ def test_GetRecords_output_schema_csw(root_with_record: gws.Root):
         query_string={
             'request': 'GetRecords',
             'resultType': 'results',
+            'elementSetName': 'full',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_CSW,
         },
@@ -203,7 +207,7 @@ def test_GetRecords_output_schema_csw_post(root_with_record: gws.Root):
     s = u.http.post(
         root_with_record,
         '/_/owsService/serviceUid/CSW_1',
-        data=f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" outputSchema="{OUTPUT_SCHEMA_CSW}" resultType="results"/>',
+        data=f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" outputSchema="{OUTPUT_SCHEMA_CSW}" resultType="results"><Query><ElementSetName>full</ElementSetName></Query></GetRecords>',
         content_type='application/xml',
     )
     el = gws.lib.xmlx.from_string(s.get_data(), gws.XmlOptions(removeNamespaces=True))
@@ -217,6 +221,7 @@ def test_GetRecords_output_schema_invalid(root_with_record: gws.Root):
         query_string={
             'request': 'GetRecords',
             'resultType': 'results',
+            'elementSetName': 'full',
             'serviceUid': 'CSW_1',
             'outputSchema': 'schema_1',
         },
@@ -233,6 +238,7 @@ def test_GetRecordById_output_schema_csw(root_with_record: gws.Root):
             'request': 'GetRecordById',
             'serviceUid': 'CSW_1',
             'id': 'project_1',
+            'elementSetName': 'full',
             'outputSchema': OUTPUT_SCHEMA_CSW,
         },
     )
@@ -254,6 +260,7 @@ def test_GetRecordById_output_schema_csw_bounding_box(root_with_record: gws.Root
             'request': 'GetRecordById',
             'serviceUid': 'CSW_1',
             'id': 'project_1',
+            'elementSetName': 'full',
             'outputSchema': OUTPUT_SCHEMA_CSW,
         },
     )
@@ -303,6 +310,7 @@ def _custom_prefixes(root, query):
         query_string={
             'request': 'GetRecords',
             'resultType': 'results',
+            'elementSetName': 'full',
             'serviceUid': 'CSW_1',
             'outputSchema': OUTPUT_SCHEMA_GMD,
             **query,
@@ -363,7 +371,7 @@ def root_with_many_records():
 def _search_results(res):
     assert gws.lib.xmlx.validator.validate(res.get_data())
     el = gws.lib.xmlx.from_string(res.get_data(), gws.XmlOptions(removeNamespaces=True)).find('SearchResults')
-    uids = [r.textof('identifier') for r in el.findall('Record')]
+    uids = [r.textof('identifier') for r in el.findall('SummaryRecord')]
     assert int(el.get('numberOfRecordsReturned')) == len(uids)
     assert int(el.get('numberOfRecordsMatched')) == 12
     return uids, int(el.get('nextRecord'))
@@ -421,3 +429,119 @@ def test_GetRecords_paging_invalid(root_with_many_records: gws.Root):
         s = _get_records(root_with_many_records, **query)
         assert s.status_code == 400
         assert 'InvalidParameterValue' in s.text
+
+
+@u.fixture(scope='module')
+def root_with_full_record():
+    cfg = """
+        permissions.all "allow all"
+
+        actions [
+            { type "ows" }
+        ]
+
+        owsServices+ {
+            type "csw"
+            uid "CSW_1"
+            maxFeatureCount 10000
+        }
+
+        projects+ {
+            uid "PROJECT_1"
+            title "PROJECT_1"
+            metadata {METADATA}
+        }
+    """
+    root = u.gws_root(cfg, METADATA={
+        **u.metadata.DEFAULT,
+        'catalogUid': 'project_1',
+        'abstract': 'ABSTRACT',
+        'isoSpatialRepresentationType': 'vector',
+        'isoScope': 'dataset',
+        'contactRole': 'pointOfContact',
+    })
+    root.get('CSW_1').mdMap['project_1'].wgsExtent = [7, 51, 8, 52]
+    yield root
+
+
+def _get_record(root, output_schema, element_set, request='GetRecords'):
+    q = {'request': request, 'serviceUid': 'CSW_1', 'outputSchema': output_schema}
+    if request == 'GetRecords':
+        q['resultType'] = 'results'
+    else:
+        q['id'] = 'project_1'
+    if element_set:
+        q['elementSetName'] = element_set
+    s = u.http.get(root, '/_/owsService', query_string=q)
+    assert gws.lib.xmlx.validator.validate(s.get_data())
+    el = gws.lib.xmlx.from_string(s.get_data(), gws.XmlOptions(removeNamespaces=True))
+    if request == 'GetRecords':
+        el = el.find('SearchResults')
+        assert el.get('elementSet') == (element_set or 'summary')
+    assert len(el.children()) == 1
+    return el.children()[0]
+
+
+def _names(el):
+    ls = []
+    for c in el.children():
+        if c.name not in ls:
+            ls.append(c.name)
+    return ls
+
+
+def test_element_set_dcmi(root_with_full_record: gws.Root):
+    root = root_with_full_record
+    brief = ['identifier', 'title', 'type', 'BoundingBox']
+    summary = ['identifier', 'title', 'type', 'subject', 'modified', 'abstract', 'BoundingBox']
+
+    for request in ['GetRecords', 'GetRecordById']:
+        el = _get_record(root, OUTPUT_SCHEMA_CSW, 'brief', request)
+        assert el.name == 'BriefRecord'
+        assert _names(el) == brief
+
+        for element_set in ['summary', '']:
+            el = _get_record(root, OUTPUT_SCHEMA_CSW, element_set, request)
+            assert el.name == 'SummaryRecord'
+            assert _names(el) == summary
+
+        el = _get_record(root, OUTPUT_SCHEMA_CSW, 'full', request)
+        assert el.name == 'Record'
+        assert set(_names(el)) > set(summary)
+
+
+def test_element_set_iso(root_with_full_record: gws.Root):
+    root = root_with_full_record
+    ident = 'identificationInfo/MD_DataIdentification'
+
+    for request in ['GetRecords', 'GetRecordById']:
+        brief = _get_record(root, OUTPUT_SCHEMA_GMD, 'brief', request)
+        assert _names(brief) == ['fileIdentifier', 'hierarchyLevel', 'contact', 'dateStamp', 'identificationInfo']
+        assert _names(brief.find(ident)) == ['citation', 'abstract', 'language', 'extent']
+
+        for element_set in ['summary', '']:
+            summary = _get_record(root, OUTPUT_SCHEMA_GMD, element_set, request)
+            assert set(_names(summary)) > set(_names(brief))
+            assert set(_names(summary.find(ident))) > set(_names(brief.find(ident)))
+            assert summary.find(f'{ident}/descriptiveKeywords') is None
+            assert summary.find('distributionInfo') is not None
+
+        full = _get_record(root, OUTPUT_SCHEMA_GMD, 'full', request)
+        assert set(_names(full.find(ident))) > set(_names(summary.find(ident)))
+        assert full.find(f'{ident}/descriptiveKeywords') is not None
+
+
+def test_element_set_post(root_with_full_record: gws.Root):
+    for data in [
+        f'<GetRecords xmlns="{OUTPUT_SCHEMA_CSW}" resultType="results"><Query><ElementSetName>brief</ElementSetName></Query></GetRecords>',
+        f'<GetRecordById xmlns="{OUTPUT_SCHEMA_CSW}"><Id>project_1</Id><ElementSetName>brief</ElementSetName></GetRecordById>',
+    ]:
+        s = u.http.post(root_with_full_record, '/_/owsService/serviceUid/CSW_1', data=data, content_type='application/xml')
+        assert gws.lib.xmlx.validator.validate(s.get_data())
+        assert '<csw:BriefRecord>' in s.text
+
+
+def test_element_set_invalid(root_with_full_record: gws.Root):
+    s = _get_records(root_with_full_record, elementSetName='set_1')
+    assert s.status_code == 400
+    assert 'InvalidParameterValue' in s.text

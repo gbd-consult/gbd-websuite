@@ -105,6 +105,17 @@ class CswProfile(gws.Enum):
     """Dublin Core metadata profile."""
 
 
+class CswElementSet(gws.Enum):
+    """Level of detail of CSW records."""
+
+    brief = 'brief'
+    """Minimal record."""
+    summary = 'summary'
+    """Most important properties."""
+    full = 'full'
+    """All properties."""
+
+
 IMAGE_VERBS = {
     gws.OwsVerb.GetMap,
     gws.OwsVerb.GetTile,

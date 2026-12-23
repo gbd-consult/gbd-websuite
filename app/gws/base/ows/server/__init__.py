@@ -133,6 +133,7 @@ from .core import (
     FeatureCollectionMember,
     MetadataCollection,
     CswProfile,
+    CswElementSet,
 )
 from . import service, layer_caps, request, error
 from .request import TemplateArgs
