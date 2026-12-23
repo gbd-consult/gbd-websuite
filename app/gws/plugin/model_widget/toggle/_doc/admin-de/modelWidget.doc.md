@@ -4,7 +4,7 @@ Das Widget `toggle` stellt ein Umschaltelement dar und eignet sich für Felder v
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "aktiv"
     type "bool"

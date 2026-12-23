@@ -4,7 +4,7 @@ Die Aktion `ows` beantwortet Anfragen an die konfigurierten OWS-Dienste (z. B. W
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "ows"
     permissions.read "allow all"

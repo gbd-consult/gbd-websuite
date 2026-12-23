@@ -6,7 +6,7 @@ Sie können die Verbindung entweder direkt über `host`, `database`, `username` 
 
 ## Beispiel-Konfiguration über einen Dienst (empfohlen) ::
 
-```javascript
+```cx
 database.providers+ {
     uid "main_db"
     type "postgres"
@@ -18,7 +18,7 @@ Der Provider wird über `database.providers+` aktiviert. `serviceName` verweist 
 
 ## Beispiel-Konfiguration mit direkten Zugangsdaten ::
 
-```javascript
+```cx
 database.providers+ {
     uid "main_db"
     type "postgres"

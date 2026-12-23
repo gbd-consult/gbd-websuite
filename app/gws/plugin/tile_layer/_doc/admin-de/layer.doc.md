@@ -4,7 +4,7 @@ Ein `tile`-Layer bindet einen gekachelten Rasterdienst (XYZ) als Rasterlayer ein
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Open Street Map"
     type "tile"

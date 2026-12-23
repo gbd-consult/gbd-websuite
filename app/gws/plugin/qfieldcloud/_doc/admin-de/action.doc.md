@@ -25,7 +25,7 @@ Das QGIS-Projekt geben Sie im `provider` an, entweder als Datei über `path` ode
 
 Ein eigenes Modell konfigurieren Sie, sobald Sie mehr Kontrolle brauchen:
 
-```javascript
+```cx
 models+ {
     type "postgres"
     tableName "erfassung.baum"
@@ -41,7 +41,7 @@ Die Zuordnung erfolgt über `tableName`; der Name muss auf dieselbe Tabelle zeig
 
 Fotos und andere Anhänge, die in QField an ein Objekt gehängt werden, landen in der Datenbank, wenn das Modell ein Feld vom Typ `file` enthält. `nameColumn` nimmt den Dateinamen auf, `contentColumn` den Inhalt:
 
-```javascript
+```cx
 models+ {
     type "postgres"
     tableName "edit.district_photo"
@@ -61,7 +61,7 @@ QField überträgt einen Anhang in zwei Schritten: Zuerst kommen die Änderungen
 
 Die Aktion beantwortet die Anfragen der App unter dem internen Befehl `qfieldcloudApi`. Damit die App eine gewöhnliche Adresse ansprechen kann, legen Sie in der Webseite eine Rewrite-Regel an, die einen Pfad Ihrer Wahl auf diesen Befehl abbildet und dabei das Projekt benennt:
 
-```javascript
+```cx
 web.site {
     rewriteRules+ {
         pattern "^/qfc/(.*)"
@@ -78,7 +78,7 @@ In der App wählen die Nutzer *QFieldCloud-Projekte*, tragen als Server die dara
 
 Mehr als das QGIS-Projekt ist nicht nötig; Modelle und Berechtigungen ergänzen Sie später:
 
-```javascript
+```cx
 actions+ {
     type "qfieldcloud"
     projects+ {
@@ -90,7 +90,7 @@ actions+ {
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "qfieldcloud"
     access "allow all"

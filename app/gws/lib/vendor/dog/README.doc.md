@@ -601,6 +601,27 @@ A page template used instead of `pageTemplate` when building a PDF with `build_p
 
 A dictionary of extra [wkhtmltopdf](https://wkhtmltopdf.org/) command-line options — margins, footer, and so on — for `build_pdf`.
 
+##### syntaxOptions ::
+
+A dictionary of options for code block highlighting with [Pygments](https://pygments.org/). Supported keys:
+
+| key            | meaning                                                                                                                                                                   | default         |
+|----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|
+| `lexers`       | maps a language name to a custom [lexer](https://pygments.org/docs/lexerdevelopment/), given as `path/to/lexer.py:ClassName`; takes precedence over a built-in lexer with the same name | none            |
+| `style`        | a Pygments [style](https://pygments.org/styles/) name                                                                                                                     | `default`       |
+| `noclasses`    | use inline styles instead of CSS classes                                                                                                                                  | `true`          |
+| `nobackground` | omit the background color of the code block                                                                                                                               | `true`          |
+| `cssclass`     | CSS class of the code block                                                                                                                                               | `md-code-block` |
+
+Other keys are ignored.
+
+    "syntaxOptions": {
+        "lexers": {
+            "conf": "theme/conf_lexer.py:ConfLexer"
+        },
+        "style": "friendly"
+    }
+
 ##### fileSplitLevel ::
 
 A dictionary that maps a SID to a _split-level_ — a number telling Dog how to distribute sections into output files. A split-level applies to the section itself and all its descendants, so the root `/` sets the default for the whole tree.

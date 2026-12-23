@@ -4,7 +4,7 @@ Der Sitzungsverwalter `sqlite` speichert die Sitzungen in einer SQLite-Datenbank
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.session {
     type "sqlite"
     lifeTime "3600"

@@ -12,7 +12,7 @@ Unbekannte Eigenschaften und ungültige Werte werden stillschweigend übergangen
 
 Ein Layer verweist mit `cssSelector` auf eine Regel aus einer eigenen CSS-Datei, die über das `web`-Verzeichnis ausgeliefert wird:
 
-```javascript
+```cx
 layers+ {
     type "postgres"
     tableName "public.poi"

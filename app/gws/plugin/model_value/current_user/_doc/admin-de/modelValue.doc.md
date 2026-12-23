@@ -4,7 +4,7 @@ Die Wertquelle `currentUser` setzt den Feldwert anhand des aktuell angemeldeten 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "updated_by"
     type "text"

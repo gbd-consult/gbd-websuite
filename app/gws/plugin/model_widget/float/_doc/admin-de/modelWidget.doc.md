@@ -4,7 +4,7 @@ Das Widget `float` stellt ein Eingabefeld für Dezimalzahlen dar und eignet sich
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "flaeche"
     type "float"

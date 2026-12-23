@@ -118,7 +118,7 @@ password=geheim
 
 In der Konfiguration genügt dann der Dienstname:
 
-```javascript
+```cx
 database.providers+ {
     type postgres
     uid "mydb"

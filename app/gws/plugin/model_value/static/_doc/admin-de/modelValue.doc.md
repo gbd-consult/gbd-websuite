@@ -4,7 +4,7 @@ Die Wertquelle `static` setzt den Feldwert auf einen festen, in der Konfiguratio
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "status"
     type "text"

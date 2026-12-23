@@ -26,7 +26,7 @@ Sie wählen eines der vordefinierten Formate über `name`:
 
 Mit `quality` setzen Sie die Qualität selbst (JPEG 1-95, WebP 0-100), mit `background` die Farbe, mit der JPEG transparente Stellen füllt (Vorgabe Weiß). Ein Luftbild etwa wird als JPEG deutlich kleiner als als PNG:
 
-```javascript
+```cx
 map.layers+ {
     title "Luftbild"
     type "wmsflat"

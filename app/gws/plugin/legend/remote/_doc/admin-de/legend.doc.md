@@ -4,7 +4,7 @@ Die Legende `remote` bindet Legendenbilder von externen Adressen ein. Die Bild-U
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "NRW ALKIS WMS"
     type "wmsflat"

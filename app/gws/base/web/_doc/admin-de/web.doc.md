@@ -26,7 +26,7 @@ Es wird **nicht** jede Datei ausgeliefert. Der Server prüft den MIME-Typ gegen 
 | `allowMime` | **ersetzt** die eingebaute Liste – nur die hier genannten Typen werden ausgeliefert |
 | `denyMime` | schränkt die eingebaute Liste weiter ein |
 
-```javascript
+```cx
 assets {
     dir "/data/assets"
     allowMime ["application/pdf" "image/png"]
@@ -56,7 +56,7 @@ Die WebSuite prüft die Regeln der Hinrichtung in der Reihenfolge der Liste; die
 
 Das Ziel einer Regel ist ein Aufruf des Servers (`/_/…`) oder eine vollständige URL; auf eine vollständige URL wird der Browser umgeleitet. Ein Ziel, das auf ein statisches Dokument zeigt, braucht `redirect true`: Der Browser ruft dann die Zieladresse selbst auf, und die Datei wird von dort ausgeliefert. Die Umleitung ist vorübergehend (`302`), die Adresszeile zeigt danach das Ziel.
 
-```javascript
+```cx
 rewriteRules+ { pattern "^/hilfe$" target "/doku/hilfe.html" redirect true }
 ```
 
@@ -101,7 +101,7 @@ Zertifikat (`crt`), Schlüssel (`key`) und die HSTS-Gültigkeitsdauer (`hsts`, V
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 web.site {
     hostnames ["www.stadt.example"]
     root.dir "/data/web"

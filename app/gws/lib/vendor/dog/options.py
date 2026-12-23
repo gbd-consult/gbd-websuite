@@ -59,6 +59,9 @@ class Options:
     pdfOptions: dict = {}
     """Options for wkhtmltopdf."""
 
+    syntaxOptions: dict = {}
+    """Options for syntax highlighting."""
+
     blendChars: str = ''
     """Characters that split and join words in the search index."""
 

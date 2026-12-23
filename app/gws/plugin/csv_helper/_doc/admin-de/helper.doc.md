@@ -4,7 +4,7 @@ Der Hilfsdienst `csv` erzeugt CSV-Ausgaben, etwa für den Export von Sachdaten. 
 
 Sollen die Dateien in einer deutschsprachigen Excel-Installation ohne Nacharbeit korrekt geöffnet werden, haben sich folgende Werte bewährt:
 
-```javascript
+```cx
 format {
     delimiter ";"
     encoding "cp1252"
@@ -23,7 +23,7 @@ Mit `quoteAll` setzen Sie jeden Wert in Anführungszeichen, mit `rowDelimiter` d
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 helpers+ {
     type "csv"
     format {

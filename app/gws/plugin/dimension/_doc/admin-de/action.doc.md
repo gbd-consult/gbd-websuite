@@ -17,7 +17,7 @@ Eine Bemaßung setzt sich aus mehreren Teilen zusammen, die je eine eigene CSS-K
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "dimension"
     layerUids [ "nrw_kreise_wfs" ]

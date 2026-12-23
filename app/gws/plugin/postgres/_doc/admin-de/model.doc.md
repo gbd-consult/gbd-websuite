@@ -4,7 +4,7 @@ Der Modell-Typ `postgres` liest und schreibt Features aus einer Tabelle einer Po
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "postgres"
     tableName "edit.poi"

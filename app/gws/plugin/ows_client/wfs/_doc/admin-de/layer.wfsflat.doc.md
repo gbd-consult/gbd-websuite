@@ -4,7 +4,7 @@ Ein `wfsflat`-Layer stellt genau einen Quelllayer eines WFS-Dienstes als einzeln
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Kreise und kreisfreie Städte"
     type "wfsflat"

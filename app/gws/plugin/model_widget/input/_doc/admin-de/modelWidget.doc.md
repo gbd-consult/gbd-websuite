@@ -4,7 +4,7 @@ Das Widget `input` stellt ein einzeiliges Texteingabefeld dar und eignet sich f√
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "name"
     type "text"

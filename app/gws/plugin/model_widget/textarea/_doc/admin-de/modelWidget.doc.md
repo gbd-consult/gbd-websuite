@@ -4,7 +4,7 @@ Das Widget `textarea` stellt ein mehrzeiliges Texteingabefeld dar und eignet sic
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "beschreibung"
     type "text"

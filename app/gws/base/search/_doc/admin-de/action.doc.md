@@ -4,7 +4,7 @@ Die Aktion `search` führt räumliche und attributive Suchen über die konfiguri
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "search"
     limit 500

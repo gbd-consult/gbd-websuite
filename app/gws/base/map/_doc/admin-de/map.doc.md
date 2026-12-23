@@ -6,7 +6,7 @@ Mit `crs` legen Sie das Koordinatensystem fest (Vorgabe `EPSG:3857`), mit `exten
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map {
     crs 25832
     center [344371, 5677471]

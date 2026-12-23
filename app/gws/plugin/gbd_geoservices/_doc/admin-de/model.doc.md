@@ -4,7 +4,7 @@ Der Modell-Typ `gbd_geoservices` liest Features aus den GBD Geoservices von GBD 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "gbd_geoservices"
     apiKey "my_key"

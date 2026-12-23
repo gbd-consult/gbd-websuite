@@ -4,7 +4,7 @@ Der Provider `file` liest Benutzerkonten aus einer JSON-Datei, deren Pfad Sie ü
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.providers+ {
     type "file"
     path "/data/auth/users.json"

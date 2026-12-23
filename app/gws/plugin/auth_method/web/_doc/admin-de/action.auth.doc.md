@@ -4,7 +4,7 @@ Die Aktion `auth` stellt die Anmelde-Schnittstelle für die webbasierte Authenti
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.methods+ {
     type "web"
     secure true

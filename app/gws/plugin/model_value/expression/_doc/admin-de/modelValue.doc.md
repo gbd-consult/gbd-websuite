@@ -4,7 +4,7 @@ Die Wertquelle `expression` ermittelt den Feldwert, indem sie einen Python-Ausdr
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "flaeche"
     type "float"

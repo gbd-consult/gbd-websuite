@@ -4,7 +4,7 @@ Das Feld `relatedFeature` bildet eine N:1-Beziehung zu einem übergeordneten Mod
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "category"
     type "relatedFeature"

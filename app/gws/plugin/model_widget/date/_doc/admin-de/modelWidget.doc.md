@@ -4,7 +4,7 @@ Das Widget `date` stellt das Attribut als Datumsfeld mit Kalenderauswahl dar. Es
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "baubeginn"
     type "date"

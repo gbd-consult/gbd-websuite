@@ -4,7 +4,7 @@ Das Widget `featureSelect` stellt verknüpfte Objekte als Auswahlliste dar und e
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "category"
     type "relatedFeature"

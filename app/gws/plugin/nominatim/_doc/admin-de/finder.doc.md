@@ -4,7 +4,7 @@ Der Finder `nominatim` durchsucht den Nominatim-Dienst von OpenStreetMap und eig
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "nominatim"
     country "de"

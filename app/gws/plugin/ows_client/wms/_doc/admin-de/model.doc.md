@@ -4,7 +4,7 @@ Der Modell-Typ `wms` liest Features aus einem WMS-Dienst (Web Map Service) über
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "wms"
     provider.url "https://www.wms.nrw.de/geobasis/wms_nw_alkis"

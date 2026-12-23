@@ -4,7 +4,7 @@ Der Modell-Typ `wfs` liest Features aus einem WFS-Dienst (Web Feature Service). 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "wfs"
     provider.url "https://www.wfs.nrw.de/geobasis/wfs_nw_dvg"

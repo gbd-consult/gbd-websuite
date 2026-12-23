@@ -4,7 +4,7 @@ Der Hilfsdienst `xml` stellt zusätzliche XML-Namensräume für die XML-Erzeugun
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 helpers+ {
     type "xml"
     namespaces+ {

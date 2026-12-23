@@ -20,7 +20,7 @@ Standardmäßig speichert ein `qgis`-Layer gerenderte Kacheln nicht im persisten
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Basiskarte"
     type "qgis"

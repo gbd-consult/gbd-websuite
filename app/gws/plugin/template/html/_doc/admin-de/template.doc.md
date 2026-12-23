@@ -69,7 +69,7 @@ Für die PDF-Ausgabe erweitert die WebSuite die Jump-Sprache um eigene Befehle. 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 templates+ {
     subject "feature.title"
     type "html"

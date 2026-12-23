@@ -3,11 +3,6 @@ from typing import List
 
 import mistune
 
-import pygments
-import pygments.util
-import pygments.lexers
-import pygments.formatters.html
-
 from . import util as u
 from .types import MarkdownElement, CssClasses
 
@@ -359,26 +354,11 @@ class HTMLRenderer(_Renderer):
 
     ##
 
+    def format_code(self, el: MarkdownElement):
+        return f'<pre>{escape(el.text, quote=False)}</pre>\n'
+
     def r_block_code(self, el: MarkdownElement):
-        lang = el.lang or 'text'
-        try:
-            lexer = pygments.lexers.get_lexer_by_name(lang, stripall=True)
-        except pygments.util.ClassNotFound:
-            u.log.warning(f'pygments lexer {lang!r} not found')
-            lexer = pygments.lexers.get_lexer_by_name('text', stripall=True)
-
-        kwargs = {}
-        if 'numbers' in el.attributes:
-            kwargs['linenos'] = 'table'
-            kwargs['linenostart'] = el.attributes['numbers']
-
-        formatter = pygments.formatters.html.HtmlFormatter(
-            noclasses=True,
-            nobackground=True,
-            cssclass=CssClasses.CODE_BLOCK,
-            **kwargs,
-        )
-        html = pygments.highlight(el.text, lexer, formatter)
+        html = self.format_code(el)
 
         if el.title:
             html = f'<div class="{CssClasses.CODE_BLOCK_TITLE}">{escape(el.title)}</div>' + html

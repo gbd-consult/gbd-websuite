@@ -4,7 +4,7 @@ Der Modell-Typ `qgis` liest Features aus einem QGIS-Projekt über den QGIS-Serve
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "qgis"
     provider.path "/data/qgis/basiskarte.qgs"

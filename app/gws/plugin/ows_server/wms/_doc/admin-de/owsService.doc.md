@@ -17,7 +17,7 @@ In der Praxis ist `ows.GetFeatureInfo` die wichtigste: Über sie bestimmen Sie, 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 owsServices+ {
     type "wms"
     supportedCrs [ 4326 3857 25832 ]

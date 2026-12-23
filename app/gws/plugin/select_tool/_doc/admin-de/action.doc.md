@@ -4,7 +4,7 @@ Die Aktion `select` aktiviert das Auswahl-Werkzeug im Client, mit dem Nutzer Obj
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "select"
     tolerance "10px"

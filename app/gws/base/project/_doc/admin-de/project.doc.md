@@ -6,7 +6,7 @@ Unter `map` konfigurieren Sie die Karte des Projekts, unter `printers` die Druck
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 projects+ {
     uid "stadtplan"
     title "Stadtplan"

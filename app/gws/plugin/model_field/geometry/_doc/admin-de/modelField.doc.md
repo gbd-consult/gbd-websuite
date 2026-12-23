@@ -4,7 +4,7 @@ Das Feld `geometry` bildet ein Attribut mit einer Geometrie ab, also der raumbez
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "geom"
     type "geometry"

@@ -4,7 +4,7 @@ Ein `wmts`-Layer bindet einen Quelllayer eines WMTS-Dienstes als gekacheltes Ras
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Stadtplanwerk Ruhrgebiet"
     type "wmts"

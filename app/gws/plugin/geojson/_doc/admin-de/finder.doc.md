@@ -4,7 +4,7 @@ Der Finder `geojson` durchsucht die Features einer GeoJSON-Datei und unterstütz
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "geojson"
     provider.path "/data/districts.geojson"

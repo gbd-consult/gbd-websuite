@@ -4,7 +4,7 @@ Das Widget `file` stellt ein Feld zum Hochladen einer einzelnen Datei dar. Es ei
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "dokument"
     type "file"

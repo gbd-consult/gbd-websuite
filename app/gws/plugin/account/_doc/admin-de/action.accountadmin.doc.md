@@ -4,7 +4,7 @@ Die Aktion `accountadmin` stellt die administrative Verwaltung von Benutzerkonte
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "accountadmin"
     permissions.read "allow admin, deny all"

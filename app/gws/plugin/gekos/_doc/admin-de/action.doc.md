@@ -35,7 +35,7 @@ Der Import legt die Zieltabelle bei jedem Lauf **neu an** – die vorhandene Tab
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "gekos"
     index {

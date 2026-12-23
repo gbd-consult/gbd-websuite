@@ -4,7 +4,7 @@ Die Vorlage `map` gibt ausschließlich die Karte aus, ohne umgebendes HTML-Gerü
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 printers+ {
     template {
         type "map"

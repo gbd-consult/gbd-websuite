@@ -4,7 +4,7 @@ Das Widget `hidden` bindet das Attribut als verstecktes Feld ein, das im Formula
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "status"
     type "integer"

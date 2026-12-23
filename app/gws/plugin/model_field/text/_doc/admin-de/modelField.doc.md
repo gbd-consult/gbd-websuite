@@ -4,7 +4,7 @@ Das Feld `text` bildet ein Attribut mit einem Zeichenketten-Wert ab. Über die O
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "name"
     type "text"

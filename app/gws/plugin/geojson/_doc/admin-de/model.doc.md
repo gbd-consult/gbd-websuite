@@ -4,7 +4,7 @@ Der Modell-Typ `geojson` liest Features aus einer GeoJSON-Datei. Die Quelle gebe
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "geojson"
     provider.path "/data/districts.geojson"

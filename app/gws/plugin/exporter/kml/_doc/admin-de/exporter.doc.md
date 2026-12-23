@@ -4,7 +4,7 @@ Der Exporter `kml` wandelt Features in eine KML-Datei um, wie sie etwa von Googl
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 exporters+ {
     type "kml"
     title "KML"

@@ -4,7 +4,7 @@ Ein `wmsflat`-Layer fasst einen oder mehrere Quelllayer eines WMS-Dienstes zu ei
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "NRW ALKIS Flurstücke"
     type "wmsflat"

@@ -4,7 +4,7 @@ Der Adapter `totp` fügt als zweiten Faktor ein zeitbasiertes Einmalkennwort (TO
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.mfa+ {
     uid "AUTH_MFA_TOTP"
     type "totp"

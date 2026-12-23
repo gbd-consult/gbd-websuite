@@ -4,7 +4,7 @@ Die Aktion `annotate` aktiviert das Markieren- und Messen-Werkzeug im Client, mi
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "annotate"
     storage {

@@ -8,7 +8,7 @@ Aus dem Gebietsschema ergeben sich die Formate für Datum, Uhrzeit und Zahlen, d
 
 Die verfügbaren Gebietsschemata geben Sie unter `locales` an, als Liste von Kennungen der Form `de_DE`. Die erste Angabe ist die Voreinstellung:
 
-```javascript
+```cx
 locales ["de_DE" "en_US"]
 ```
 
@@ -22,7 +22,7 @@ Eine angeforderte Sprache, die nicht in der Liste steht, führt **nicht** zu ein
 
 Soll dasselbe Projekt unter mehreren Sprachen erreichbar sein, nehmen Sie die Sprache in die Adresse auf. Eine [Rewrite-Regel](/admin-de/konfiguration/web) gibt das Sprachkürzel als `localeUid` an die eingebaute Projektseite weiter:
 
-```javascript
+```cx
 web.site {
     # z.B. http://site/project/meine-karte/de
     rewriteRules+ {

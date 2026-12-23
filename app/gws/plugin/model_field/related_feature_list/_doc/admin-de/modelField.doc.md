@@ -4,7 +4,7 @@ Das Feld `relatedFeatureList` bildet eine 1:N-Beziehung zu einem untergeordneten
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "pois"
     type "relatedFeatureList"

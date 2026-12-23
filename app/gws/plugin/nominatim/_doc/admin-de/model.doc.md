@@ -4,7 +4,7 @@ Der Modell-Typ `nominatim` liest Features aus dem Nominatim-Dienst von OpenStree
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "nominatim"
     country "de"

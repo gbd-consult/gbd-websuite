@@ -6,7 +6,7 @@ Mit `dbUid` verweisen Sie auf den zu nutzenden Datenbank-Provider; mit `tableNam
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 storage.providers+ {
     type "postgres"
     dbUid "main_db"

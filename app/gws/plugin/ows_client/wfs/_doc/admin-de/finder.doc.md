@@ -4,7 +4,7 @@ Der Finder `wfs` durchsucht einen WFS-Dienst (Web Feature Service) und unterstü
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "wfs"
     provider.url "https://www.wfs.nrw.de/geobasis/wfs_nw_dvg"

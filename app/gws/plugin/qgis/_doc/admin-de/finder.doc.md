@@ -4,7 +4,7 @@ Der Finder `qgis` durchsucht ein QGIS-Projekt über den QGIS-Server (GetFeatureI
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "qgis"
     provider.path "/data/qgis/basiskarte.qgs"

@@ -15,7 +15,7 @@ Der Dienst unterstützt Vorlagen mit folgenden Subjects:
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 owsServices+ {
     type "csw"
     metadata {

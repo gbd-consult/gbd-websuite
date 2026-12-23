@@ -4,7 +4,7 @@ Das Widget `password` stellt ein Passwortfeld dar, in dem die Eingabe verdeckt a
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "passwort"
     type "text"

@@ -63,7 +63,7 @@ Neben den Elementen nimmt das Client-Objekt `options` entgegen. Damit setzen Sie
 | `toolbarSize` | Anzahl der Schaltflächen, die in der Werkzeugleiste Platz finden |
 | `toolbarActiveButton` | Tag der Schaltfläche, deren Werkzeug beim Start aktiv ist |
 
-```javascript
+```cx
 client.options {
     sidebarVisible true
     sidebarActiveTab "Sidebar.Layers"
@@ -94,7 +94,7 @@ Ein Projekt erbt die Elementliste der Applikation. Drei Eigenschaften steuern, w
 
 `addElements` und `removeElements` wirken nur im **Projekt**, gegen die von der Applikation geerbte Liste. Die Liste der Applikation selbst legen Sie mit `elements` an:
 
-```javascript
+```cx
 # in der Applikation: die Grundliste
 client.elements+ { tag "Sidebar.Layers" }
 client.elements+ { tag "Toolbar.Print" }
@@ -112,7 +112,7 @@ Jedes Element kann `permissions` tragen und damit auf bestimmte Rollen beschrän
 
 ### Beispiel-Konfiguration ::
 
-```javascript
+```cx
 client {
     elements [
         { tag "Sidebar.Layers" }
@@ -185,7 +185,7 @@ Die folgenden Tabellen führen die Elemente auf, die der Client kennt, geordnet 
 
 `Infobar.Link` und `Infobar.LinkButton` nehmen zusätzliche `options` entgegen – `title`, `href`, `className` sowie `target` mit den Werten `blank` (neues Fenster) und `frame`. Damit binden Sie eigene Verweise in die Infoleiste ein:
 
-```javascript
+```cx
 client.addElements+ {
     tag "Infobar.LinkButton"
     options {

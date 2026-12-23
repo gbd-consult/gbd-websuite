@@ -4,7 +4,7 @@ Der Validator `dateRange` prüft, ob der Wert eines Feldes ein gültiges Datum i
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "datum"
     type "date"

@@ -4,7 +4,7 @@ Das Feld `file` bildet ein Attribut mit einer Datei ab, etwa einem Dokument oder
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "file"
     type "file"

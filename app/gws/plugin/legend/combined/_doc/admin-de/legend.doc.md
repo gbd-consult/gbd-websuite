@@ -4,7 +4,7 @@ Die Legende `combined` fasst die Legenden mehrerer Layer zu einem Bild zusammen.
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Versorgung"
     type "group"

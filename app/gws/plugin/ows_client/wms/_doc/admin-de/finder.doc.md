@@ -4,7 +4,7 @@ Der Finder `wms` durchsucht einen WMS-Dienst (Web Map Service) über dessen GetF
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "wms"
     provider.url "https://www.wms.nrw.de/geobasis/wms_nw_alkis"

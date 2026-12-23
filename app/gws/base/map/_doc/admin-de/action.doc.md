@@ -4,7 +4,7 @@ Die Aktion `map` liefert Kartenbilder aus und bearbeitet die kartenbezogenen Anf
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "map"
 }

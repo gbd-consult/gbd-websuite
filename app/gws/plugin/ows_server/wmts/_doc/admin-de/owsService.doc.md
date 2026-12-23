@@ -14,7 +14,7 @@ Der Dienst unterstützt eine Vorlage:
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 owsServices+ {
     type "wmts"
     supportedCrs [ 3857 25832 ]

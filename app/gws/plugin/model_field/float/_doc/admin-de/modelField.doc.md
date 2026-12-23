@@ -4,7 +4,7 @@ Das Feld `float` bildet ein Attribut mit einem Gleitkommawert ab. Sie verwenden 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "flaeche"
     type "float"

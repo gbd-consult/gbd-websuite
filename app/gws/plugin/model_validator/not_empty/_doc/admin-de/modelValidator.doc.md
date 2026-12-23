@@ -4,7 +4,7 @@ Der Validator `notEmpty` prüft, ob ein Feld einen Wert enthält. Leere Zeichenk
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "name"
     type "text"

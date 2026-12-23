@@ -4,7 +4,7 @@ Der Adapter `email` fügt als zweiten Faktor ein Einmalkennwort hinzu, das per E
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.mfa+ {
     uid "AUTH_MFA_EMAIL"
     type "email"

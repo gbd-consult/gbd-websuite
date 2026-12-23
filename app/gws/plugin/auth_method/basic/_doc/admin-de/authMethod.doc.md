@@ -4,7 +4,7 @@ Die Methode `basic` übermittelt die Zugangsdaten per HTTP-Basic-Authentifizieru
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.methods+ {
     type "basic"
     realm "GBD WebSuite"

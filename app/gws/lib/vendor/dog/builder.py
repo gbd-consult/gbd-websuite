@@ -6,6 +6,11 @@ import shutil
 import tempfile
 import mimetypes
 
+import pygments
+import pygments.util
+import pygments.lexers
+import pygments.formatters.html
+
 from . import util as u, template, markdown, indexer
 from .options import Options
 from .types import (
@@ -691,6 +696,44 @@ class HTMLRenderer(markdown.HTMLRenderer):
     def __init__(self, b: Builder, sec: Section):
         self.b = b
         self.sec = sec
+
+    def get_lexer(self, lang):
+        opts = self.b.options.syntaxOptions or {}
+        lexers = opts.get('lexers') or {}
+
+        if lang in lexers:
+            path, _, class_name = lexers[lang].partition(':')
+            try:
+                return pygments.lexers.load_lexer_from_file(path, class_name, stripall=True)
+            except pygments.util.ClassNotFound as exc:
+                u.log.error(f'pygments lexer {class_name!r} cannot be loaded from {path!r}: {exc}')
+
+        try:
+            return pygments.lexers.get_lexer_by_name(lang, stripall=True)
+        except pygments.util.ClassNotFound:
+            u.log.warning(f'pygments lexer {lang!r} not found')
+            
+        return pygments.lexers.get_lexer_by_name('text', stripall=True)
+
+    def get_cached_lexer(self, lang):
+        return self.b.cached(f'_LEXER_{lang}', lambda: self.get_lexer(lang))
+
+    def format_code(self, el: MarkdownElement):
+        lexer = self.get_cached_lexer(el.lang or 'text')
+        opts = self.b.options.syntaxOptions or {}
+        kwargs = dict(
+            noclasses=opts.get('noclasses', True),
+            nobackground=opts.get('nobackground', True),
+            cssclass=opts.get('cssclass', CssClasses.CODE_BLOCK),
+            style=opts.get('style', 'default'),
+        )
+
+        if 'numbers' in el.attributes:
+            kwargs['linenos'] = 'table'
+            kwargs['linenostart'] = el.attributes['numbers']
+
+        formatter = pygments.formatters.html.HtmlFormatter(**kwargs)
+        return pygments.highlight(el.text, lexer, formatter)
 
     def r_link(self, el: MarkdownElement):
         c = self.render_children(el)

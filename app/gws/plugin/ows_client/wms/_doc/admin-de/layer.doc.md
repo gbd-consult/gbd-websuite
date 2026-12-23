@@ -4,7 +4,7 @@ Ein `wms`-Layer bindet einen WMS-Dienst als Layerbaum ein und bildet dessen Stru
 
 ## Beispiel-Konfiguration mit vollständigem Layerbaum ::
 
-```javascript
+```cx
 map.layers+ {
     title "NRW ALKIS"
     type "wms"
@@ -16,7 +16,7 @@ map.layers+ {
 
 ## Beispiel-Konfiguration mit angepasstem Layerbaum ::
 
-```javascript
+```cx
 map.layers+ {
     title "NRW ALKIS"
     type "wms"

@@ -4,7 +4,7 @@ Das Widget `featureList` stellt eine Liste verknüpfter Objekte dar und eignet s
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "pois"
     type "relatedFeatureList"

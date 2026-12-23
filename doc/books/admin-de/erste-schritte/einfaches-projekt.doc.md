@@ -17,7 +17,7 @@ Legen Sie in `/data` folgende Unterverzeichnisse an:
 
 Die erste gelesene Datei ist `/data/config.cx`:
 
-```javascript title="/data/config.cx"
+```cx title="/data/config.cx"
 {
     permissions.read "allow all"
 
@@ -44,7 +44,7 @@ Erstellen Sie die drei referenzierten Dateien schon jetzt (zunächst leer) – f
 
 `/data/config/web.cx` steuert das Ausliefern von Dateien:
 
-```javascript title="/data/config/web.cx"
+```cx title="/data/config/web.cx"
 web.site {
     root.dir "/data/web"
 }
@@ -89,7 +89,7 @@ Reichen die mitgelieferten Seiten nicht, ersetzen Sie sie durch eigene Vorlagen 
 
 Ergänzen Sie `/data/config/projects/myproject.cx`:
 
-```javascript title="/data/config/projects/myproject.cx"
+```cx title="/data/config/projects/myproject.cx"
 {
     uid myproject
     title "Mein Projekt"
@@ -111,7 +111,7 @@ Jedes Projekt braucht eine eindeutige `uid` – sie erscheint in der URL. Die ei
 
 Die Karte wird noch ohne Bedienelemente angezeigt. In `/data/config/client.cx` wählen Sie projektübergreifend die [Client-Elemente](/admin-de/themen/darstellung/client):
 
-```javascript title="/data/config/client.cx"
+```cx title="/data/config/client.cx"
 client.elements [
     { tag "Infobar.ZoomOut" }
     { tag "Infobar.ZoomIn" }

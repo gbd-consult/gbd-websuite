@@ -6,7 +6,7 @@ Mit `path` bestimmen Sie den Speicherort der Datei. Ohne Angabe wird eine Standa
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 storage.providers+ {
     type "sqlite"
     path "/data/storage.sqlite"

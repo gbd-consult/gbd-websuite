@@ -4,7 +4,7 @@ Die Aktion `printer` stellt die Druckschnittstelle bereit. Sie startet Druckauft
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "printer"
 }

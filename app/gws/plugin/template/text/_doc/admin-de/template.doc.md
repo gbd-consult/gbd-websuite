@@ -4,7 +4,7 @@ Die Vorlage `text` erzeugt reine Textausgaben. Sie beruht wie die HTML-Vorlage a
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 templates+ {
     subject "feature.title"
     type "text"

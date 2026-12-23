@@ -4,7 +4,7 @@ Der Exporter `gml` wandelt Features in eine GML-Datei um. Er unterstützt den Ex
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 exporters+ {
     type "gml"
     title "GML (alle Layer in einer Datei)"

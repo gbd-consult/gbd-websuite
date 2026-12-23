@@ -4,7 +4,7 @@ Die Legende `qgis` erzeugt die Legende aus einem QGIS-Projekt über den QGIS-Ser
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Interessante Orte"
     type "qgisflat"

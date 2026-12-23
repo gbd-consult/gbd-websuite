@@ -4,7 +4,7 @@ Ein `mbtiles`-Layer stellt die Kacheln aus einer MBTiles-Datei als Rasterlayer d
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "TK-10"
     type "mbtiles"

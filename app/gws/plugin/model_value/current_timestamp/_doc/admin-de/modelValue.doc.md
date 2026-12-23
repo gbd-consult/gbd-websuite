@@ -4,7 +4,7 @@ Die Wertquelle `currentTimestamp` setzt den Feldwert auf den aktuellen Zeitstemp
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "updated_at"
     type "date"

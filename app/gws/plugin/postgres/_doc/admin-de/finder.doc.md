@@ -4,7 +4,7 @@ Der Finder `postgres` durchsucht eine Tabelle einer PostgreSQL/PostGIS-Datenbank
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "postgres"
     tableName "edit.poi"

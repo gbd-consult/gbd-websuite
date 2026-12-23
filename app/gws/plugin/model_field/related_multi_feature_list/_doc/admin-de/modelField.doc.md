@@ -4,7 +4,7 @@ Das Feld `relatedMultiFeatureList` bildet eine 1:N-Beziehung von einem übergeor
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "objekte"
     type "relatedMultiFeatureList"

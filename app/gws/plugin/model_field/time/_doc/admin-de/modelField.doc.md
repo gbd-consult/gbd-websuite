@@ -4,7 +4,7 @@ Das Feld `time` bildet ein Attribut mit einer Uhrzeit (ohne Datum) ab. Sie verwe
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "oeffnung"
     type "time"

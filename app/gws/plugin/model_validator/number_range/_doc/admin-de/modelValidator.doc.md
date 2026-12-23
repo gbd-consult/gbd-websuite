@@ -4,7 +4,7 @@ Der Validator `numberRange` prüft, ob der Wert eines Feldes eine Zahl innerhalb
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "anzahl"
     type "integer"

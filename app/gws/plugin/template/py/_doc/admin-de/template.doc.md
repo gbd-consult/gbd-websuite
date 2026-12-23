@@ -4,7 +4,7 @@ Die Vorlage `py` ist ein Python-Modul, das die Ausgabe programmatisch erzeugt. D
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 templates+ {
     subject "feature.title"
     type "py"

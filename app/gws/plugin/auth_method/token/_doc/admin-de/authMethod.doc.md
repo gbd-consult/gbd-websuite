@@ -4,7 +4,7 @@ Die Methode `token` erwartet ein Zugriffstoken in einem HTTP-Header und eignet s
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.methods+ {
     type "token"
     header "X-Auth-Token"

@@ -4,7 +4,7 @@ Das Feld `integer` bildet ein Attribut mit einem ganzzahligen Wert ab. Sie verwe
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "anzahl"
     type "integer"

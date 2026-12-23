@@ -6,7 +6,7 @@ Mit `template` geben Sie die zu verwendende Druckvorlage an. Über `qualityLevel
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 printers+ {
     title "A4 Querformat"
     template {

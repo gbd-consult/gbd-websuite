@@ -4,7 +4,7 @@ Das Feld `datetime` bildet ein Attribut mit einem Zeitpunkt aus Datum und Uhrzei
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "erfasst_am"
     type "datetime"

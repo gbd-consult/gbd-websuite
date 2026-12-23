@@ -21,7 +21,7 @@ Weitere Spalten werden zu Eigenschaften des Nutzers (etwa `displayName`, `login`
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.providers+ {
     type "postgres"
     dbUid "main_db"

@@ -4,7 +4,7 @@ Die Legende `static` bindet ein festes Bild als Legende ein. Die Bildquelle gebe
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "OpenStreetMap"
     type "tile"

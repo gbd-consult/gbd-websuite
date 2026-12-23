@@ -4,7 +4,7 @@ Das Widget `featureSuggest` stellt ein Eingabefeld mit Vorschlagsfunktion dar, d
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "category"
     type "relatedFeature"

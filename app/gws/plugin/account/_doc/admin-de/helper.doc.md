@@ -6,7 +6,7 @@ Das Datenmodell für die administrative Bearbeitung geben Sie über `adminModel`
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 helpers+ {
     type "account"
     usernameColumn "login"

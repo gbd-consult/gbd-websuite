@@ -64,4 +64,12 @@ pdfOptions = {
     'footer-spacing': 5,
 }
 
+# syntax highlighting options
+
+syntaxOptions = {
+    'lexers': {
+        'cx': f'{DOC_DIR}/cx_lexer.py:CxLexer',
+    },
+}
+
 del os

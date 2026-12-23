@@ -17,7 +17,7 @@ Im Kern ist die Konfiguration ein [JSON](https://www.json.org/json-de.html)-Obje
 - Kommata zwischen Listen- oder `key value`-Einträgen entfallen, wenn Leerzeichen oder Zeilenumbruch trennen.
 - Anführungszeichen um Schlüssel und um einwortige Zeichenketten entfallen, ebenso der Doppelpunkt.
 
-```javascript
+```cx
 {
     access "allow all"
     actions [
@@ -32,7 +32,7 @@ Zusätzlich:
 - `objekt.schlüssel wert` setzt bzw. ergänzt Werte in (auch bestehenden) Objekten, z. B. `provider.maxRequests 4`.
 - `liste+ eintrag` hängt einen Eintrag an eine Liste an:
 
-```javascript
+```cx
 {
     access "allow all"
     actions+ { type web }
@@ -55,7 +55,7 @@ Zusätzlich:
 
 `@include` fügt den Inhalt einer Datei an dieser Stelle ein:
 
-```javascript title="config.cx"
+```cx title="config.cx"
 {
     access "allow all"
     actions+ { type web }

@@ -4,7 +4,7 @@ Das Widget `geometry` stellt Werkzeuge zum Zeichnen und Bearbeiten der Geometrie
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "geom"
     type "geometry"

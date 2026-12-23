@@ -36,7 +36,7 @@ Die Applikation ist das oberste Konfigurationsobjekt der GBD WebSuite. Sie bünd
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 permissions.read "allow all"
 
 actions+ { type "web" }

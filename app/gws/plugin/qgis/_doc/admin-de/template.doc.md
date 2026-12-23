@@ -16,7 +16,7 @@ Platzhalter für Seitenzahlen stehen zur Verfügung, sodass sich auch mehrseitig
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 printers+ {
     template {
         type "qgis"

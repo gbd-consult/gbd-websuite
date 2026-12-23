@@ -4,7 +4,7 @@ Das Widget `integer` stellt ein Eingabefeld für ganze Zahlen dar und eignet sic
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "anzahl"
     type "integer"

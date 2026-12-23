@@ -4,7 +4,7 @@ Das Widget `fileList` stellt eine Liste angehängter Dateien dar und eignet sich
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "docs"
     type "relatedFeatureList"

@@ -4,7 +4,7 @@ Der Exporter `geojson` wandelt Features in eine GeoJSON-Datei um. Jeder Layer wi
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 exporters+ {
     type "geojson"
     title "GeoJSON"

@@ -4,7 +4,7 @@ Die Aktion `edit` stellt das Backend für das Editieren von Vektorobjekten berei
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "edit"
 }

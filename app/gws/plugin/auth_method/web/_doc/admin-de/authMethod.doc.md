@@ -6,7 +6,7 @@ Wie jede Methode nimmt `web` Anmeldungen standardmäßig nur über HTTPS an (`se
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.methods+ {
     type "web"
     cookieName "gws_auth"

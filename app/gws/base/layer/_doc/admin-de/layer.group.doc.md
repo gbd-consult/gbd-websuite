@@ -4,7 +4,7 @@ Ein `group`-Layer fasst mehrere Layer zu einem gemeinsamen Baumknoten zusammen. 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Kultur"
     type "group"

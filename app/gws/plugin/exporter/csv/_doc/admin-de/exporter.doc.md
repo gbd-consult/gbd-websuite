@@ -4,7 +4,7 @@ Der Exporter `csv` wandelt Features in eine CSV-Datei um. Die Ausgabe erfolgt al
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 exporters+ {
     type "csv"
     title "CSV"

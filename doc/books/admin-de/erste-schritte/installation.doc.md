@@ -132,7 +132,7 @@ Nicht alles ist über Umgebungsvariablen steuerbar. Die folgenden Einstellungen 
 - **Webserver & Rewrites** – die Webseite `web.site`. Die Rewrite-Regeln für Start- und Projektseite bringt sie von sich aus mit; eigene Regeln brauchen Sie nur für zusätzliche Adressen. Ein minimales Beispiel zeigt das [Einfache Projekt](/admin-de/erste-schritte/einfaches-projekt).
 - **SSL** – Zertifikat und Schlüssel hinterlegen:
 
-```js
+```cx
 web.ssl {
     crt "/data/ssl/example.com.crt"
     key "/data/ssl/example.com.key"
@@ -141,7 +141,7 @@ web.ssl {
 
 - **QGIS-Server** – Erreichbarkeit des `qgis`-Containers:
 
-```js
+```cx
 server.qgis.host "qgis"
 server.qgis.port 80
 ```
@@ -150,7 +150,7 @@ server.qgis.port 80
 
 - **PostgreSQL/PostGIS** – Datenbank-Provider in der Konfiguration hinterlegen:
 
-```js
+```cx
 database.providers+ {
     type postgres
     uid "mydb"
@@ -165,7 +165,7 @@ database.providers+ {
 
 - **Locale** – für korrekte Beschriftungen, Zahlen- und Datumsformate:
 
-```js
+```cx
 locales ["de_DE"]
 ```
 

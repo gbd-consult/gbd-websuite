@@ -4,7 +4,7 @@ Das Widget `select` stellt das Attribut als Auswahlliste dar, aus der genau ein 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "kategorie"
     type "integer"

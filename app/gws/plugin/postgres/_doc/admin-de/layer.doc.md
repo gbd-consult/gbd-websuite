@@ -4,7 +4,7 @@ Ein `postgres`-Layer stellt die Geometrien einer Tabelle einer PostgreSQL/PostGI
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "POIs"
     type "postgres"

@@ -4,7 +4,7 @@ Der Provider `ldap` prüft Zugangsdaten gegen einen LDAP- oder ActiveDirectory-V
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.providers+ {
     type "ldap"
     url "ldap://ldap.example.org:389/dc=example,dc=org?uid"

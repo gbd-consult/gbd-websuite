@@ -4,7 +4,7 @@ Die Aktion `exporter` stellt die Schnittstelle für den Export von Objektdaten b
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "exporter"
 }

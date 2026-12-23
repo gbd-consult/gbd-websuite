@@ -4,7 +4,7 @@ Das Feld `bool` bildet ein Attribut mit einem Wahrheitswert (wahr oder falsch) a
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "aktiv"
     type "bool"

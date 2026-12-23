@@ -4,7 +4,7 @@ Ein `wfs`-Layer bindet einen WFS-Dienst als Vektor-Layerbaum ein und bildet dess
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Digitale Verwaltungsgrenzen NRW"
     type "wfs"

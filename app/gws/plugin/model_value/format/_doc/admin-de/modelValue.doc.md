@@ -4,7 +4,7 @@ Die Wertquelle `format` bildet den Feldwert aus einer Formatvorlage, in die die 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "description"
     type "text"

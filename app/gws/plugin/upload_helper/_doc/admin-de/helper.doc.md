@@ -4,7 +4,7 @@ Der Hilfsdienst `upload` verwaltet stückweise (chunked) Datei-Uploads. Der Clie
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 helpers+ { type "upload" maxSize 2000 }
 ```
 

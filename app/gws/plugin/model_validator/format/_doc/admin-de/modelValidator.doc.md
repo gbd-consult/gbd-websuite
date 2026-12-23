@@ -4,7 +4,7 @@ Der Validator `format` prüft, ob der Feldwert korrekt eingelesen werden konnte.
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "anzahl"
     type "integer"

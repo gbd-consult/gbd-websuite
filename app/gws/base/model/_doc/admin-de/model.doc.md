@@ -4,7 +4,7 @@ Der Modell-Typ `default` ist das allgemeine Standardmodell ohne eigene Datenquel
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 models+ {
     type "default"
     fields+ {

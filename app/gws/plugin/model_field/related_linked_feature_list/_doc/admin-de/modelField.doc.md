@@ -4,7 +4,7 @@ Das Feld `relatedLinkedFeatureList` bildet eine N:M-Beziehung zwischen zwei Mode
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "tags"
     type "relatedLinkedFeatureList"

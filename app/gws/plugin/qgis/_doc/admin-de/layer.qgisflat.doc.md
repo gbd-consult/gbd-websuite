@@ -4,7 +4,7 @@ Ein `qgisflat`-Layer fasst einen oder mehrere Layer eines QGIS-Projekts zu einem
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Bars und Kneipen"
     type "qgisflat"

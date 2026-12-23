@@ -4,7 +4,7 @@ Ein `geojson`-Layer stellt die Features aus einer GeoJSON-Quelle als Vektorlayer
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Bank"
     type "geojson"

@@ -12,7 +12,7 @@ Flurstücksdaten sind in der Regel unkritisch; Buchungs- und vor allem Eigentüm
 
 Für Eigentümerdaten lässt sich zusätzlich ein *Kontrollmodus* aktivieren. Ist `controlMode` gesetzt, muss der Nutzer bei jeder Abfrage einen Grund angeben – etwa ein Aktenzeichen. Die Eingabe wird gegen `controlRules` geprüft, eine Liste regulärer Ausdrücke; trifft keiner zu, wird die Abfrage abgelehnt.
 
-```javascript
+```cx
 eigentuemer {
     permissions.read "allow sachbearbeiter, deny all"
     controlMode true
@@ -50,7 +50,7 @@ Der Datenbank-Nutzer benötigt auf dieser Tabelle nur das Recht `INSERT`, nicht 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "alkis"
     dbUid "DB_ALKIS"

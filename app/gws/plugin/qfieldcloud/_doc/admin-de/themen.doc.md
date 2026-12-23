@@ -87,7 +87,7 @@ Anders als bei QFieldCloud laden Sie das Projekt nicht aus QGIS hoch. Die WebSui
 
 In der WebSuite binden Sie das vorbereitete Projekt über eine Aktion vom Typ `qfieldcloud` an. Jeder Eintrag unter `projects` ist ein Projekt, das in der App zur Auswahl steht:
 
-```javascript
+```cx
 actions+ {
     type "qfieldcloud"
     access "allow all"
@@ -225,7 +225,7 @@ Die Namensspalte ist ein gewöhnliches Attribut: Sie kommt ins GeoPackage, QFiel
 
 Damit die WebSuite die beiden Spalten als Anhang erkennt, braucht das Modell ein Feld vom Typ [`file`](/admin-de/konfiguration/modelField/file), das sie verbindet. Das Feld ist virtuell: Sein Name entspricht keiner Spalte, `nameColumn` und `contentColumn` verweisen auf die beiden echten Spalten. Die Namensspalte bleibt daneben als eigenes Textfeld im Modell, etwa über `withAutoFields`:
 
-```javascript
+```cx
 models+ {
     type "postgres"
     tableName "edit.poi"
@@ -254,7 +254,7 @@ Die Inhaltsspalte braucht im Formular kein Bedienelement. Blenden Sie sie aus, w
 
 Ohne weitere Einstellung bleiben die Dateien auf dem Server: Die App kennt nur die Pfade, nicht die Inhalte. Sollen vorhandene Dateien im Feld sichtbar sein, nennen Sie das Dateifeld im Projekteintrag unter `syncFiles`:
 
-```javascript
+```cx
 projects+ {
     ...
     syncFiles+ { field "photo_file" }

@@ -4,7 +4,7 @@ Die Legende `html` erzeugt die Legende aus einer Vorlage. Die Vorlage geben Sie 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Interessante Orte"
     type "postgres"

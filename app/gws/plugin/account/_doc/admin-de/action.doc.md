@@ -4,7 +4,7 @@ Die Aktion `account` stellt die Selbstbedienungs-Funktionen für Benutzerkonten 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "account"
     permissions.read "allow all"

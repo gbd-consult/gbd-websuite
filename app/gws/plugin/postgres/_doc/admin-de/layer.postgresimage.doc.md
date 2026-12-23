@@ -4,7 +4,7 @@ Ein `postgresimage`-Layer stellt die Geometrien einer Tabelle einer PostgreSQL/P
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Stadtbezirke"
     type "postgresimage"

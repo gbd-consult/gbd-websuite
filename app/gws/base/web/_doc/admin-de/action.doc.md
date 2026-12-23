@@ -4,7 +4,7 @@ Die Aktion `web` liefert dynamische Assets aus, also Dateien aus dem globalen od
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "web"
 }

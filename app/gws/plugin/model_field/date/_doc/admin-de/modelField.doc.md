@@ -4,7 +4,7 @@ Das Feld `date` bildet ein Attribut mit einem Datumswert (ohne Uhrzeit) ab. Sie 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "aktualisiert"
     type "date"

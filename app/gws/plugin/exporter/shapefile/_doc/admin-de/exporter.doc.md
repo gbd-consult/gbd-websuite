@@ -4,7 +4,7 @@ Der Exporter `shapefile` wandelt Features in ein ESRI-Shapefile um. Jeder Layer 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 exporters+ {
     type "shapefile"
     title "Shapefile"

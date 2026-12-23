@@ -4,7 +4,7 @@ Der Finder `gbd_geoservices` durchsucht die GBD Geoservices von GBD Consult und 
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 finders+ {
     type "gbd_geoservices"
     apiKey "my_key"

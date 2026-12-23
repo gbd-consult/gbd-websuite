@@ -4,7 +4,7 @@ Ein `raster`-Layer stellt eine oder mehrere Rasterdateien (etwa GeoTIFF) als Ras
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 map.layers+ {
     title "Luftbild"
     type "raster"

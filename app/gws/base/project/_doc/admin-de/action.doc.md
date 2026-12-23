@@ -4,7 +4,7 @@ Die Aktion `project` liefert dem Client die Konfiguration und Metadaten eines Pr
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 actions+ {
     type "project"
 }

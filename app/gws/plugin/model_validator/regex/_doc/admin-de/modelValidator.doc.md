@@ -4,7 +4,7 @@ Der Validator `regex` prüft, ob der Wert eines Feldes einem regulären Ausdruck
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 fields+ {
     name "code"
     type "text"

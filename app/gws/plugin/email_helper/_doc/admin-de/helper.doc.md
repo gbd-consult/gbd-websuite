@@ -6,7 +6,7 @@ Der Verbindungsmodus `mode` bestimmt die Verschlüsselung und ist **standardmä�
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 helpers+ {
     type "email"
     mailFrom "noreply@stadt.example"

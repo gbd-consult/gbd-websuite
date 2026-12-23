@@ -4,7 +4,7 @@ Der Provider `account` prüft Zugangsdaten gegen die vom Konten-Modul verwaltete
 
 ## Beispiel-Konfiguration ::
 
-```javascript
+```cx
 auth.providers+ {
     type "account"
 }

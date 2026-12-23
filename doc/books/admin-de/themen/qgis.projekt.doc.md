@@ -8,13 +8,13 @@ Die Daten hinter den Layern des Projekts (Dateien, Datenbanktabellen, externe Di
 
 Liegt das Projekt als Datei vor (`.qgs` oder `.qgz`), geben Sie ihren Pfad unter `path` an:
 
-```javascript
+```cx
 provider.path "/data/qgis/basiskarte.qgs"
 ```
 
 Alternativ lädt die WebSuite das Projekt aus einer PostgreSQL-Datenbank, und zwar aus derselben Ablage, in die QGIS beim Speichern in PostgreSQL schreibt. `dbUid` benennt die Datenbankverbindung, `schema` und `projectName` den Ort des Projekts darin. Ohne `schema` gilt `public`:
 
-```javascript
+```cx
 provider {
     dbUid "mydb"
     schema "qgis_projects"
@@ -32,7 +32,7 @@ Ein QGIS-Projekt wird an zwei Stellen gelesen: von der WebSuite und vom QGIS-Ser
 
 Die WebSuite liest das Projekt beim Start ein und übernimmt daraus den Aufbau: Layerbaum, Layernamen, Maßstabsgrenzen, Ausdehnung und Druckvorlagen. Fügen Sie in QGIS zum Beispiel einen Layer hinzu, erscheint er im Client erst, wenn die WebSuite neu konfiguriert wird. Das geschieht bei einem Neustart oder, mit `withWatch true`, von selbst: Die WebSuite prüft das Projekt dann regelmäßig und lädt die Konfiguration neu, sobald sich sein Inhalt geändert hat:
 
-```javascript
+```cx
 provider {
     path "/data/qgis/basiskarte.qgs"
     withWatch true
