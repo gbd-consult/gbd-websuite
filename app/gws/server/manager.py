@@ -72,7 +72,7 @@ class Object(gws.ServerManager):
         self.config.spool = self._add_defaults(self.config.spool, 'gws.server.core.SpoolConfig')
         self.config.web = self._add_defaults(self.config.web, 'gws.server.core.WebConfig')
 
-        # deprecated 'enabled' keys
+        # deprecated keys
         if self.config.spool.enabled is not None:
             self.root.config_warning('"server.spool.enabled" is deprecated, use "server.withSpool"')
         if self.config.spool.enabled is False:
@@ -85,6 +85,8 @@ class Object(gws.ServerManager):
             self.root.config_warning('"server.monitor.enabled" is deprecated, use "server.withMonitor"')
         if self.config.monitor.enabled is False:
             self.config.withMonitor = False
+        if self.config.monitor.disableWatch is not None:
+            self.root.config_warning('"server.monitor.disableWatch" is deprecated and ignored, use "server.monitor.withWatch"')
         if self.config.mapproxy is not None:
             self.root.config_warning('"server.mapproxy" is deprecated and ignored')
         if self.config.withMapproxy is not None:

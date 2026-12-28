@@ -35,7 +35,9 @@ class Object(gws.ServerMonitor):
     frequency: int
     """Default interval of periodic tasks in seconds."""
     watcher: gws.lib.watcher.Watcher
-    """File watcher, created on start unless ``disableWatch`` is set."""
+    """File watcher, created on the first tick if ``withWatch`` is set."""
+    watcherInited: bool
+    """True after the first tick."""
     dirs: list
     """Watched directories, as tuples of directory, file pattern and recursive flag."""
     files: list
@@ -48,6 +50,7 @@ class Object(gws.ServerMonitor):
         self.dirs = []
         self.files = []
         self.tasks = []
+        self.watcherInited = False
 
     def watch_directory(self, dirname, pattern, recursive=False):
         self.dirs.append((dirname, pattern, recursive))
@@ -78,25 +81,34 @@ class Object(gws.ServerMonitor):
         for t in self.tasks:
             t.lastTime = gws.u.stime()
 
-        if not self.cfg('disableWatch'):
-
-            def notify(evt, path):
-                self._touch(_RECONFIGURE_FILE)
-
-            self.watcher = gws.lib.watcher.new(notify)
-
-            for d in self.dirs:
-                self.watcher.add_directory(*d)
-            for f in self.files:
-                self.watcher.add_file(f)
-
-            self.watcher.start()
-
         uwsgi = gws.server.uwsgi_module.load()
         uwsgi.register_signal(42, 'worker2', self._tick)
         uwsgi.add_timer(42, _TICK_FREQUENCY)
 
         gws.log.info(f'MONITOR: started')
+
+    def _init_watcher(self):
+        """Create and start the file watcher, if ``withWatch`` is set.
+
+        Called on the first tick and not in ``start``, because ``start`` runs in the uWSGI master,
+        and threads running there during the fork can deadlock the workers.
+        """
+        self.watcherInited = True
+
+        if not self.cfg('withWatch'):
+            return
+
+        def notify(evt, path):
+            self._touch(_RECONFIGURE_FILE)
+
+        self.watcher = gws.lib.watcher.new(notify)
+
+        for d in self.dirs:
+            self.watcher.add_directory(*d)
+        for f in self.files:
+            self.watcher.add_file(f)
+
+        self.watcher.start()
 
     def _tick(self, signo):
         """Handle the timer signal: reconfigure, reload or run the periodic tasks that are due.
@@ -104,6 +116,9 @@ class Object(gws.ServerMonitor):
         Reconfigure and reload requests are signalled through marker files in ``/tmp``,
         so that they reach the monitor from any process. A lock file prevents overlapping runs.
         """
+        if not self.watcherInited:
+            self._init_watcher()
+
         do_reconfigure = self._check_unlink(_RECONFIGURE_FILE)
         do_reload = self._check_unlink(_RELOAD_FILE)
 

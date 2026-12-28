@@ -17,7 +17,7 @@ Unter Last bestimmen einige Angaben je Prozess das Verhalten des Servers. Jeder 
 
 ## Automatisches Neuladen
 
-Der Monitor bemerkt Änderungen an Konfigurations- und Datendateien innerhalb weniger Sekunden und liest die Konfiguration dann neu ein; `frequency` (Vorgabe 30 s) bestimmt dagegen das Intervall seiner periodischen Aufgaben. Zwei Wege sind zu unterscheiden: Ein *Reload* startet die Arbeitsprozesse neu, ein *Reconfigure* liest die Konfiguration erneut ein; beide lassen sich auch über die Kommandozeile auslösen. Mit `disableWatch` schalten Sie die Überwachung ab, sodass nur noch ein ausdrücklicher Aufruf neu lädt.
+Der Monitor bemerkt Änderungen an Konfigurations- und Datendateien innerhalb weniger Sekunden und liest die Konfiguration dann neu ein; `frequency` (Vorgabe 30 s) bestimmt dagegen das Intervall seiner periodischen Aufgaben. Zwei Wege sind zu unterscheiden: Ein *Reload* startet die Arbeitsprozesse neu, ein *Reconfigure* liest die Konfiguration erneut ein; beide lassen sich auch über die Kommandozeile auslösen. Mit `withWatch false` schalten Sie die Überwachung ab, sodass nur noch ein ausdrücklicher Aufruf neu lädt.
 
 Die früheren Optionen `preConfigure` und `postConfigure` für eigene Skripte gibt es nicht mehr, `autoRun` wird ignoriert. Befehle, die vor dem Start laufen sollen, gehören in die `docker-compose.yml`: als `command:` des Containers oder als eigener, einmalig laufender Dienst, von dem der WebSuite-Container über `depends_on` mit `condition: service_completed_successfully` abhängt.
 

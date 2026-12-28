@@ -42,8 +42,10 @@ class MonitorConfig(gws.Config):
     """The module is enabled. (deprecated in 8.2)"""
     frequency: gws.Duration = '30'
     """Default interval of periodic tasks."""
-    disableWatch: bool = False
-    """Do not reconfigure the server when watched files change."""
+    withWatch: bool = True
+    """Reconfigure the server when watched files change."""
+    disableWatch: Optional[bool]
+    """Do not reconfigure the server when watched files change, ignored. (deprecated in 9.0)"""
     ignore: Optional[list[gws.Regex]]
     """Ignore paths that match these regexes. (deprecated in 8.2)"""
 
