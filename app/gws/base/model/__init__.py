@@ -239,7 +239,7 @@ Reading features of a model in Python::
     props = [model.feature_to_props(f, mc) for f in features]
 """
 
-from .core import Config, Object, Props
+from .core import Config, Object, Props, TableViewColumn
 
 from . import manager, default_model, util, field, related_field
 

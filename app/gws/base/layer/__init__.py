@@ -78,6 +78,7 @@ from .core import (
     Object,
     Config,
     Props,
+    ClientOptions,
 )
 
 from . import group, tree, image, vector

@@ -49,5 +49,5 @@ Example::
             return self.storage.handle_request(req, p)
 """
 
-from .core import Request, Response, Config, Props, Object
+from .core import Verb, State, Request, Response, Config, Props, Object
 from . import manager
