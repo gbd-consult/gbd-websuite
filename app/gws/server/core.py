@@ -45,7 +45,7 @@ class MonitorConfig(gws.Config):
     withWatch: bool = True
     """Reconfigure the server when watched files change."""
     disableWatch: Optional[bool]
-    """Do not reconfigure the server when watched files change, ignored. (deprecated in 9.0)"""
+    """Do not reconfigure the server when watched files change, ignored. (deprecated in 8.6)"""
     ignore: Optional[list[gws.Regex]]
     """Ignore paths that match these regexes. (deprecated in 8.2)"""
 
