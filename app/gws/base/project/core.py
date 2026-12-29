@@ -120,6 +120,7 @@ class Object(gws.Project):
             actions=self.root.app.actionMgr.actions_for_project(self, user),
             client=self.client or self.root.app.client,
             description=desc.content if desc else '',
+            locales=self.localeUids,
             map=self.map,
             metadata=gws.base.metadata.props(self.metadata),
             exporters=self.root.app.exporterMgr.list_exporters([self, self.root.app], user=user),
