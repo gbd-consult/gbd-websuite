@@ -41,12 +41,12 @@ class Request(gws.Request):
     """Search extent, defaults to the map extent."""
     keyword: str = ''
     """Keyword to search for."""
-    layerUids: list[str]
+    layerUids: Optional[list[str]]
     """Layers whose finders are used in addition to the project and application finders."""
     limit: Optional[int]
     """Max. number of results, cannot exceed the configured limit."""
-    resolution: float
-    """Pixel resolution for geometry searches."""
+    resolution: Optional[float]
+    """Pixel resolution for geometry searches, defaults to the initial map resolution."""
     shapes: Optional[list[gws.lib.shape.Props]]
     """Shapes to search in; several shapes are combined into one."""
     tolerance: Optional[str]
@@ -55,7 +55,7 @@ class Request(gws.Request):
     """Feature views to render, defaults to ``title``, ``teaser`` and ``description``."""
     categories: Optional[list[str]]
     """Result categories."""
-    withCategories: bool
+    withCategories: Optional[bool]
     """Return result categories."""
 
 
@@ -114,8 +114,7 @@ class Object(gws.base.action.Object):
         if p.tolerance:
             search.tolerance = gws.lib.uom.parse(p.tolerance, gws.Uom.px)
 
-        if p.resolution:
-            search.resolution = p.resolution
+        search.resolution = p.resolution or project.map.initResolution
 
         if p.keyword.strip():
             search.keyword = p.keyword.strip()
