@@ -95,7 +95,7 @@ class Watcher:
             recursive: Also watch subdirectories.
         """
         d = str(dirname)
-        self.dirEntries[d] = _DirEntry(d, file_pattern or '.', recursive)
+        self.dirEntries[d, file_pattern] = _DirEntry(d, file_pattern or '.', recursive)
 
     def add_file(self, filename: str | os.PathLike):
         """Add a file to watch.
